@@ -1,0 +1,204 @@
+.record-area {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@container (max-width:900px) {
+  .record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:565px) {
+  .record-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.record-card {
+  --ink: var(--muted-foreground);
+  --paint: var(--muted-foreground);
+}
+.record-card[data-tone="red"] {
+  --ink: light-dark(#ad2537, #ffacb4);
+  --paint: #ef4055;
+}
+.record-card[data-tone="amber"] {
+  --ink: light-dark(#934807, #ffc085);
+  --paint: #f39b23;
+}
+.record-card[data-tone="green"] {
+  --ink: light-dark(#06705d, #7de6c8);
+  --paint: #16b690;
+}
+.record-card[data-tone="blue"] {
+  --ink: light-dark(#245ca9, #9ecaff);
+  --paint: #428cf4;
+}
+.record-card[data-tone="purple"] {
+  --ink: light-dark(#7040af, #d2adff);
+  --paint: #9a66e8;
+}
+.record-grid .record-card[data-slot="card"] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 17px;
+  border-radius: 15px;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--paint) 26%, var(--card));
+  background: color-mix(in srgb, var(--paint) 6%, var(--card));
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.record-grid .record-card:hover,
+.record-grid .record-card:focus-within {
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.record-top,
+.record-foot,
+.record-link,
+.record-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.record-top,
+.record-foot {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.record-card .record-symbol,
+.record-card [data-slot="avatar-fallback"],
+.record-card .record-status {
+  background: color-mix(in srgb, var(--paint) 14%, var(--card));
+  color: var(--ink);
+  font-weight: 600;
+}
+.record-symbol {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.record-card .record-status {
+  font-size: 11px;
+  border-radius: 99px;
+  padding: 4px 9px;
+  white-space: normal;
+}
+.record-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.record-name h3 {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.record-name p {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.record-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.record-card dl > div:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.record-card dt,
+.record-foot {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.record-card dd {
+  font-size: 12px;
+  font-weight: 550;
+  margin-top: 2px;
+}
+.record-foot {
+  border-top: 1px solid color-mix(in srgb, var(--paint) 20%, var(--card));
+  padding-top: 11px;
+  margin-top: auto;
+}
+.record-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  gap: 4px;
+}
+.record-link:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 14px;
+}
+.record-link:focus-visible:after {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.record-grid .record-card.compact-visit {
+  padding: 14px;
+  gap: 10px;
+}
+.compact-visit .record-symbol {
+  width: 28px;
+  height: 28px;
+}
+.compact-visit .record-name h3 {
+  font-size: 14px;
+}
+
+.record-card[data-tone="yellow"] {
+  --ink: light-dark(#755100, #ffe294);
+  --paint: #eab308;
+}
+.record-grid .patient-visit[data-slot="card"] {
+  background: color-mix(in srgb, var(--paint) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--paint) 34%, var(--card));
+  border-inline-start: 4px solid var(--paint);
+  gap: 12px;
+}
+.patient-visit .patient-doctor {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 76%, transparent);
+}
+.patient-doctor svg {
+  color: var(--ink);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.patient-doctor div {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.patient-doctor small,
+.patient-doctor span,
+.patient-visit > small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.patient-visit .record-status {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paint) 18%, var(--card));
+}

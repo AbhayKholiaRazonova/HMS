@@ -1,0 +1,46 @@
+.schedule {
+  container-type: inline-size;
+  --warning: oklch(0.5 0.12 65);
+}
+.dark .schedule {
+  --warning: oklch(0.83 0.11 65);
+}
+.schedule-tabs {
+  display: flex;
+  gap: 1.4rem;
+  padding: 0 1.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+.schedule-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 8px 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+.schedule-tabs span {
+  background: var(--muted);
+  font-size: 11px;
+  min-width: 21px;
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+.schedule-tabs [aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.schedule-tabs [aria-pressed="true"] span {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+@container (max-width:695px) {
+  .schedule-tabs {
+    gap: 16px;
+    padding-inline: 16px;
+  }
+}

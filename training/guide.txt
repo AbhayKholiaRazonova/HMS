@@ -1,0 +1,283 @@
+Shuruaat|Kaunsa kaam karne se kya hoga?|Hospital Administrator • Staff training|Setup > Patient > Visit > Closure
+Doctor ko list mein lana|Doctor Management mein profile aur working hours save karein. Directory mein doctor dikhega. Sign-in ke liye alag login banana hoga. • p 08–09
+Patient ko register karna|Register patient se ek UHID milta hai. Department aur preferred doctor chun sakte hain. Abhi koi time reserve nahi hua. • p 10–11
+Appointment pakki karna|Assigned Doctor PA open slot chun kar Confirm booking karta hai. Appointment reference milta hai. Patient ke aane ki entry baad mein hogi. • p 12–15
+Doctor se milwana|Reception check-in aur token karta hai. Nurse vitals record karti hai. Ready hone par doctor consultation shuru karta hai. • p 16–18
+Admission se discharge tak|Doctor request aur approval deta hai. Bed Manager bed reserve, admit, transfer aur discharge sambhalta hai. Safai confirm hone par bed dobara available hota hai. • p 20–21
+Bill aur payment|Invoice se amount due banta hai. Collect payment se receipt banti hai. Insurance claim aur doctor fee settlement ke alag records hain. • p 27–30
+!Training ki seema|Yeh frontend demo hai. Sirf synthetic data use karein. Real patient data, passwords ya payment details enter na karein. Ye guide software chalane ke liye hai. Clinical faisle authorized team aur hospital protocol ke mutabik honge.
+#
+Raasta|Staff ko kaunse pages dikhayein?|Trainer • Session plan|Samjhein > Dekhein > Practice > Verify
+03–05   Flowcharts aur dashboard graphs|Pehle patient journey samjhayen. Phir bed occupancy, appointment status, laboratory, emergency aur medicine stock ke numbers padhna sikhayein.
+06–09   Hospital aur team setup|Login, facility, dashboard, user access, doctor profile, working hours, doctor login aur PA assignment.
+10–15   Reception aur Doctor PA|Registration, patient details, booking, slot selection, confirmation, follow-up, waitlist aur cancellation.
+16–19   OPD aur Emergency|Front Desk se nurse aur doctor tak handover. Emergency arrival ka alag raasta.
+20–23   IPD aur OT|Bed allotment, discharge, housekeeping, ward nursing aur surgery.
+24–26   Diagnostics aur medicines|Lab, imaging, pharmacy aur procurement.
+27–30   Accounts|Billing, insurance, finance, revenue aur clinician settlement.
+31–35   Support aur practice|Patient portal, reports, AI assistant, automation, administration, audit, practice aur troubleshooting.
+!Trainer tip|Har demo mein ek hi facility aur browser profile rakhein. Role badalne ke liye Log out karke doosra training account kholein. Page number PDF ke footer mein hai.
+#
+Flowcharts|Patient ka safar|Teen raaste • Har arrow par agla zimmedar role batayein|Registration > Appointment > Consultation > Closure
+@Routine OPD • appointment se mulaqat tak|Reception / UHID > PA / Booked > Reception / Token > Nurse / Ready > Doctor / OPD
+Pehle patient khojein|UHID mil gaya toh purani file kholein. Naya patient ho toh registration karein. Confirm booking ke baad hi patient ko time dein.
+@Admission • sirf doctor ki request par|Requested > Reserved > Admitted > Discharged > Cleaning
+Bed kab khaali maana jayega?|Doctor ki discharge approval ke baad Bed Manager completion record karega. Cleaning confirm hone ke baad hi Available dikhega. Transfer mein purana bed bhi check karein.
+@Emergency • alag intake|Arrival > Triage > Assessment > Next action
+Emergency kaise kholein?|Reception ya nurse Emergency arrival record kare. Nurse triage aur doctor assessment karein. Case ke hisaab se authorized team admission, transfer ya closure record kare.
+!Teen number yaad rakhein|UHID patient ki pehchaan hai. Appointment ID ek visit ki booking hai. Token queue mein us visit ka number hai. Agli visit par purana UHID use hota hai.
+#
+Graphs|Bed occupancy aur appointments|Meridian Hospital, Bengaluru • 18 Dec 2026 • Synthetic example|Facility > Date > Count > Records
+%Bed board • 21 beds|Occupied=12,Available=9
+57.1% occupancy ka matlab|12 occupied beds ko 21 total beds se divide karke 100 se multiply karein. Yahan 9 available hain. Reserved aur Cleaning hon toh Available count seedha board par dekhein.
+%Appointment status • 105 records|Waiting=24,Confirmed=15,Checked in=13,In consultation=13,Completed=1,Cancelled=13,No-show=13,Waitlisted=13
+Graph kaise padhein?|Har bar ek status ka count hai. Waiting aur Waitlisted ko alag rakhein. Doctor Availability mein Scheduled ka scope alag ho sakta hai. Cancelled records ko arrived mein na ginein.
+!Trainer ka sawaal|Kya 105 appointments ka matlab 105 alag patients hain? Nahi. Ek patient ki kai visits ho sakti hain. Unique patient ke liye UHID dekhein.
+#
+Graphs|Aaj kis team ko follow-up chahiye?|Meridian Hospital, Bengaluru • 18 Dec 2026 • Synthetic example|Dashboard > Service > Status > Owner
+%Laboratory • 27 orders|Pending=18,Released=8,Rejected=1
+Laboratory|Pending mein collection se verification tak ke open orders aate hain. Card kholkar dekhein kaunse orders lab technician aur kaunse verifier ke paas hain.
+%Emergency • 7 records|Awaiting assessment=2,Observation=2,Admitted=1,Transferred=1,Discharged=1
+Emergency|7 records mein purane outcomes bhi hain. Awaiting assessment par team current case aur acuity dekhe. Count se khud clinical priority decide na karein.
+%Pharmacy • 24 stock records|Available=15,Low stock=8,Out of stock=1
+Pharmacy stock|8 low-stock entries aur 1 out-of-stock entry hain. Ye batch records hain. Actual units ke liye Quantity, Batch aur Expiry dekhein.
+!Reading rule|Graphs demo ke starting data se hain. Facility, date, role, filters aur saved actions badalne par aapke counts badal sakte hain.
+#
+Access|Login aur facility selection|Sabhi users • Sign in|Sign in > Verify > Facility > Dashboard
+Apna account kholein|Email ya username aur password enter karein. OTP maanga jaye toh apna code enter karke Verify code karein. Shared login se role demo na karein.
+Facility ka matlab|Hospital ki branch ya site. Multiple branches mili hain toh hospital ya city search karke Select facility karein. Ek branch ho toh seedha dashboard khul sakta hai.
+Sahi branch verify karein|Upar hospital name, apna naam aur role check karein. Doctor ya patient nahi mil raha toh pehle branch aur filters check karein.
+Suspended account|Account suspended aaye toh admin se status review karwayein. Demo list ka suspended test account active Receptionist account se alag hai.
+Shift khatam hone par|Profile menu se Log out karein. Demo mein data browser mein save hota hai. Doosre browser ya computer par wahi changes milne ki guarantee nahi hai.
+!Admin check|OTP aur passwords training handout mein share na karein. Approved training accounts alag se dein.
+#
+Dashboard|Dashboard ko kaise padhein?|Admin • Doctor • Role ke hisaab se alag view|Filter > Card > Record > Workspace
+Scope set karein|Facility, period aur department dekhein. Filters clear karke baseline check karein. Read only list se details dekhein. Action ke liye related workspace kholein.
+Total, OPD aur IPD|Total patients par type aur admission status dekhein. OPD mein visits aur IPD mein occupied bed se linked patients dekhein. Filters → Doctors se naam aur count chunein. Card se Patient details khulta hai.
+Patient flow|Registered se register khulta hai. Incoming mein expected visits aur Urgent mein priority cases milte hain. Ek patient ek se zyada cards par ho sakta hai.
+Doctor Availability|Weekly hours, date, next slot aur open slots dekhein. View Appointments par Scheduled, Arrived aur Not arrived milte hain. Naam, UHID aur time se match karein.
+Daily services|Emergency, Laboratory aur Pharmacy stock par click karein. Critical Alerts mein severity aur department check karein. Revenue ke liye sidebar ka Revenue use karein.
+Graph aur export|Line chart mein date ke saath change, bar mein count aur donut mein hissa dekhein. Export report dikhe toh scope verify karke Download CSV karein.
+!Doctor shortcuts|My appointments se schedule, My patients se profile aur Consultations se OPD khulta hai. Lab reports aur Prescriptions direct shortcuts hain. View trends and charts par graphs khulte hain.
+#
+Team setup|Doctor aur user kaise add karein?|Hospital Administrator • Doctor Management|Profile > Department > Schedule > Login
+Department check karein|Doctor Management → Add doctor kholein. Department missing hai toh authorized admin Administration → Add department se pehle department save kare.
+Profile bharein|Full name, Qualification, Years of experience, Consultation fee aur Registration number bharein. Doctor ka record pehle search karein taaki duplicate profile na bane.
+Specialization chunein|Department mein Cardiology select karne par Specialization mein Cardiologist jaise choices milti hain. Department change karne par specialization dobara check karein.
+Timing aur save|Consultation hours set karein. Save doctor ke baad directory mein naam search karein. Create doctor login se linked account kholein. Is route par Doctor role pehle se set hota hai.
+Baaki staff ya patient account|User management se relevant Add option chunein. Naam, email, mobile, allowed roles, facility aur department verify karein. Save account → Confirm karein. Patient portal login ko sahi patient se link karein.
+Access badalna|Account search karke Edit mein role ya scope update karein. Access hatane se pehle sahi user verify karein. Reason aur confirmation maanga jaye toh record karein. Audit history dekhein.
+!Result check|Doctor directory mein naam, correct specialization aur hours dekhein. Doctor account se login karke My appointments check karein. Profile save aur login banana do alag steps hain.
+#
+Team setup|Doctor ki timing aur PA assignment|Hospital Administrator • Doctor Personal Assistant|Days > Hours > Capacity > PA link
+Weekly hours ka example|Doctor profile mein Mon, Wed, Fri select karein. Start 11 AM, end 5 PM aur applicable break set karein. Baaki days off rakhein. Save doctor karein.
+Slot kaise banta hai?|Duration mode mein minutes per visit set karein. Capacity mode mein maximum patients set karein. Bina break ke 180 minutes aur 20 patients ka interval 9 minutes hai.
+Leave aur blocked time|Leave & affected bookings mein dates aur affected visits dekhein. Single block ke liye Administration → Block provider time. Existing bookings ko team ke saath review karein.
+PA ka login banayein|User Management mein staff account banayein ya edit karein. Doctor Personal Assistant role, linked doctor, same facility, department, assignment start, end aur Active status check karein.
+Assignment test karein|PA login par doctor ka naam aur Book appointment check karein. Ek PA ko uski active assignment ke doctor ke slots dikhne chahiye. Dusre doctor ki booking uske assigned PA ko bhejein.
+!Slot nahi dikh raha?|Selected date, effective date, weekly hours, leave, break, pause, capacity aur existing holds check karein. PA assignment expire ho toh admin review kare.
+#
+Patient Management|Naya patient register karna|Reception • Admin • Authorized PA ya Call Centre|Search > Register > Review > UHID
+Duplicate check|Patient Management mein mobile, naam ya UHID search karein. Naam same ho sakta hai. Patient number aur doosri detail match karke hi existing record chunein.
+Department aur doctor|Register patient → Department → Check availability on. Example mein Cardiology chunein. Doctor ki specialization, hours aur open slots dekhein. Preferred doctor select karna optional hai.
+Patient ki details|Full name, mobile, age, gender, address aur emergency contact bharein. Reason for visit mein patient ke shabdon mein complaint aur kab se hai likhein. Diagnosis clinician record karega.
+Consent ka matlab|Patient ya authorized guardian ki permission. Jo response mila wahi record karein. Guardian details aur Update consent ke liye Reception ka Manage registration use karein.
+Save aur handover|Review par identity aur mobile dobara check karein. Confirm karein. Registered record ka UHID note karke doctor ke PA ko dein. Isi number se appointment book hogi.
+!Galti ya duplicate|Reception Correct demographics se correction kare. Do UHID bane hon toh Request merge mein surviving UHID aur reason de. Admin dono files verify karke Approve merge ya Reject merge kare.
+#
+Patient Management|Patient file mein kya kahan milega?|Patient Management → Patient card → View|Overview > Visits > Records > History
+Overview|Patient ka naam, UHID, age aur gender check karein. Allowed view mein visit reason, assigned doctor, location aur upcoming appointment milte hain. Open appointment se visit record par jayein.
+Appointments|Doctor, date, time, visit type, status aur arrival compare karein. Sahi appointment kholein. Ek patient ki purani aur upcoming bookings alag ho sakti hain.
+Clinical notes|Authorized clinical team ko observations, allergies, history, diagnosis, plan aur vital signs milte hain. Missing information ko normal result na samjhein.
+Tests & medicines|Linked orders, laboratory, imaging aur prescriptions kholein. Har record ka status padhein. Order placed aur report released alag stages hain.
+Care history|Current stage, admission, ward, bed, discharge aur activity dekhein. Doctor Update condition se condition record kar sakta hai. Condition aur discharge approval alag hain.
+Assign doctor|Admin ya Reception department aur available doctor choose karke reason save kare. Preferred doctor update hota hai. Existing booking ya admission automatically transfer nahi hoti.
+!Documents|Manage registration mein authorized Reception Record document se type, reference aur consent save kare. Reference ke saath actual file availability bhi verify karein.
+#
+Booking|Appointment ke do raaste|Doctor PA • Assigned doctor ki booking|Patient > Visit type > Slot > Confirm
+Raasta 1 • New visit|PA → Book appointment → doctor aur date → available time → New visit. Patient ka pehle se UHID ho toh wahi select karein. Pehli baar aaye hon toh Register new patient use kar sakte hain.
+Raasta 2 • Follow-up|Book follow-up chunein. Existing patient ka UHID search karein. Previous appointments mein relevant visit link karein. Date aur open slot review karke confirm karein.
+Walk-in ya phone enquiry|Reception ya Call Centre patient identify kare, complaint aur preferred department le. Assigned PA ko UHID aur requested time de. Unavailable slot par waitlist use karein.
+Doctor ki follow-up request|Assessed encounter par doctor Create follow-up mein date aur reason deta hai. PA Follow-up requested record par Schedule follow-up kare. Pehle check karein ki slot already booked toh nahi hai.
+!Staff ko yaad rahe|Nayi booking aur slot allocation assigned PA karta hai. Patient registration, preferred doctor, callback, waitlist aur follow-up request se confirmed slot apne aap nahi milta.
+#
+Booking|Live example • slot select karein|Doctor PA • Dr Arjun Menon • Synthetic visit|Doctor > Date > Time > Hold
+Doctor verify karein|PA dashboard se Book appointment kholein. Dr Arjun Menon, hospital aur department milayein. Available date card par open slots aur fee dekhein. Continue dabayein.
+Time chunein|Example mein 18 Dec 2026 ka 11:15 AM use hua hai. Yeh slot busy ho toh koi doosra open time lein. Visit type New visit rakhein aur Continue karein.
+Hold ka matlab|Selection kuch der ke liye hold ho sakta hai. Hold expire ho ya availability badle toh dobara open slot chunein. Confirmation se pehle time final na batayein.
+~slot|PA booking • Date aur available time ko patient se confirm karein.
+!Agla step|Patient search ke liye UHID ya mobile ready rakhein. Is example mein patient ka UHID UH-2041 hai.
+#
+Booking|Patient select karke confirm karein|Doctor PA • Isi example ka doosra hissa|Find UHID > Details > Review > Receipt
+Patient select karein|Mira Anand ya UH-2041 search karein. Naam aur UHID match karein. Contact method aur visit reason check karke Continue karein. Match na mile toh registration se pehle possible duplicates dekhein.
+Review screen|Patient, doctor, facility, date, time, visit type aur fee padhkar confirm karwayein. Galti par Back use karein. Confirm booking ek baar dabayein.
+Confirmation verify karein|Appointment confirmed ke baad appointment ID note karein. View appointment ya Print confirmation use karein. Training example mein M4-90009 mila tha. Aapka ID alag ho sakta hai.
+~receipt|Synthetic example • UHID aur appointment reference dono note karein.
+!Handover|Patient ko date, time aur reference batayein. Front Desk isi ID se booking khojega. Confirmation slip payment receipt nahi hai. Real SMS ya payment delivery assume na karein.
+#
+Booking|Waitlist, reschedule aur cancellation|Booking Management • Reception, Call Centre, Admin aur PA|Find visit > Status > Action > Verify
+Booking kaise dhoondhein?|Day, Week ya Month view chunein. Appointment reference, patient, doctor aur date milayein. Doctor Availability → View Appointments se bhi list dekh sakte hain.
+Slot khaali nahi hai|Add to waitlist mein patient, doctor, date aur complaint dein. Waiting record ke liye PA Allocate slot se open date aur time confirm kare. Agar promotion ho chuka hai toh pehle actual status check karein.
+Time badalna|Booked record → Reschedule → nayi date, time aur reason → Review → Confirm. Updated time calendar aur appointment par dobara milayein.
+Booking cancel karna|Sahi Booked record → Cancel booking → reason → Review → Confirm. Cancelled status aur released time check karein. Patient ko change batane ka follow-up rakhein.
+Patient nahi aaya|Reception ya Admin eligible booking par Mark no-show aur reason save kare. Not arrived sirf current arrival status hai. No-show ek alag recorded decision hai.
+!Queue aur waitlist|Confirmed time wali visit ke check-in ke baad In queue ka matlab token mil gaya. Bina allotted time ke waitlist par patient abhi slot ka intezar kar raha hai.
+#
+Front Desk|Patient hospital pahunch gaya|Reception • Booking Management|Booked > Check in > Issue token > In queue
+Appointment match karein|Reference se search karein. Naam, UHID, facility, doctor aur aaj ki date milayein. Walk-in ke paas booking na ho toh registration aur PA workflow use karein.
+Arrival record karein|Patient aa gaya ho toh Booked appointment kholein. Check in → Review → Confirm. Status Checked in aur arrival Arrived verify karein.
+Queue shuru karein|Checked in record → Issue token → Review → Confirm. Patient ko token aur sahi waiting location batayein. In queue hone par nurse ko handover karein.
+~token|Front Desk • Token queue ka number hai. UHID permanent patient number hai.
+!Button missing?|Status aur date dekhein. Pehle se checked-in patient ka dobara check-in na karein. In queue ho toh token pehle hi issue ho chuka hai.
+#
+OPD|Nurse se doctor tak handover|Nurse → Doctor • Booking Management|In queue > Record vitals > Ready > Consulting
+Nurse ki worklist|In queue wali appointment kholein. Patient aur token match karein. Record vitals mein actual measurements aur allergy details form ke format mein enter karein.
+Ready status|Review → Confirm karne par Ready dikhega. Assigned doctor ko UHID aur appointment reference dein. Agar Ready nahi dikha toh nurse ki saved entry check karein.
+Doctor ka action|Doctor login → My appointments ya Booking Management → Ready record → Start consultation. Patient history record karke confirm karein. Ab appointment In consultation aur OPD encounter Consulting hota hai.
+~consult|Doctor workflow • Consultation ke liye naya encounter reference milta hai.
+!Pehchaan|Example mein UH-2041 patient, M4-90009 appointment aur M5-90010 OPD encounter hai. Teenon ka kaam alag hai.
+#
+OPD & EMR|Consultation complete karna|Doctor • OPD & EMR|History > Assessment > Orders > Sign
+File kholein|Consultations → Consulting encounter kholein. UHID aur appointment match karein. Clinical history mein current complaint, medical history, family history, allergies aur current medicines record karein.
+Assessment save karein|Document assessment mein examination, diagnosis aur plan enter karein. Review ke baad Assessed status check karein.
+Zaroorat ke hisaab se orders|Order laboratory test se lab, Order imaging se radiology, Sign prescription se pharmacy aur Request admission se bed team ko alag record milta hai. Sirf applicable orders banayein.
+Follow-up aur closure|Follow-up chahiye toh Create follow-up se date aur reason save karein. Sign encounter mein summary aur follow-up note verify karein. Signed ke baad linked appointment Completed aur consultation charge billing ke liye banta hai.
+Correction|Signed record par Add signed addendum mein reason aur correction record karein. Original entry aur addendum history mein verify karein.
+!Doctor se PA tak|Follow-up note likhne ke baad schedule check karein. Follow-up requested ko PA ne date aur time diya hai ya nahi, yeh Booking Management mein verify karein.
+#
+Emergency|Emergency arrival aur triage|Reception / Nurse → Nurse → Doctor|Arrival > Triage > Assess > Outcome
+Emergency list|Dashboard → Emergency par counts aur records dekhein. Nayi entry ke liye Emergency workspace kholein. Routine appointment flow ka intezar na karein. Hospital emergency protocol follow karein.
+Reception ya nurse|Emergency arrival mein identity, complaint aur arrival mode record karein. Naya case Awaiting triage mein milta hai. Reference nurse ko dein.
+Nurse|Triage mein acuity, vitals aur allergies record karein. Triaged case doctor ko milega. Reception zaroorat par Confirm identity se naam, mobile, age aur gender update kare.
+Doctor|Assess emergency mein history, diagnosis aur intervention record karein. Assessed ke baad authorized actions mein tests, imaging, prescription aur admission request mil sakte hain.
+Outcome|Transfer out par destination aur summary chahiye. Hospital admission ke liye Request admission use karein. Encounter close karte waqt signed summary aur receiving team verify karein.
+!Do alag cheezein|Triage acuity arrival ki priority hai. Patient condition baad ki assessment hai. Dashboard colour se treatment decide na karein.
+#
+IPD|Admission aur bed allotment|Doctor → Admission / Bed Manager|Requested > Reserved > Admit > Admitted
+Doctor ki request|Assessed OPD ya Emergency record → Request admission. Reason aur Ward save karein. Admissions & beds mein Requested entry verify karein.
+Bed search|Bed availability mein All wards se ward chunein. Available par click karein. Search bed or room mein bed ID ya room type karein. Bed ID note karein.
+Bed reserve karein|Bed Manager Requested admission record khole. Reserve bed mein sahi ward ka available bed choose kare. Reserved bed kisi doosre patient ke liye free nahi hai.
+Patient admit karein|Reserved record → Admit → assigned nurse → Confirm. Admitted status, Occupied bed, patient ki Care history aur nursing assignment verify karein.
+Transfer ya expired hold|Transfer mein naya bed aur reason save karein. Purana bed Cleaning mein check karein. Admission cancel ho toh Cancel reservation use karein. Expired reservation par Release expired hold chunein.
+!Trainer ka sawaal|Kya sirf Available card par click karne se admission ho gaya? Nahi. Requested admission par Reserve bed aur phir Admit karna zaroori hai.
+#
+IPD|Discharge aur bed ki safai|Doctor → Bed Manager → Housekeeping → Manager / Admin|Cleared > Discharged > Cleaning > Available
+Doctor ki approval|Admitted record → Approve discharge. Summary verify karein. Cleared ya Ready for discharge ka matlab approval mil gayi. Patient exit abhi record karna hai.
+Bed Manager ka kaam|Complete discharge mein checklist aur billing handoff record karein. Patient Discharged aur bed Cleaning hona chahiye. Assigned cleaning task ko track karein.
+Bed board par do actions|View admission dikhe toh linked admission se discharge ya transfer complete karein. Sirf unlinked occupied bed par Confirm vacancy milega. Patient ke jaane ki tasdeeq ke baad hi confirm karein.
+Housekeeping|Cleaning task par Assign housekeeping mein attendant aur priority record kar sakte hain. Actual cleaning complete aur verify hone par authorized Admin ya Bed Manager Mark as clean confirm kare.
+Board par result|Teal Available, blue Occupied, amber Cleaning aur violet Reserved hain. Status label bhi padhein. Bed ID search karke refresh ke baad Available verify karein.
+!Control point|Patient ki condition Stable ya Recovering hone se bed free nahi hota. Discharge aur cleaning completion dono alag records hain.
+#
+Nursing|Ward rounds aur handover|Nurse / Ward Staff • Assigned patients|Assigned > Assessment > Observations > Handover
+Shift shuru karna|Nursing mein assigned patient kholein. Naam, UHID, current ward aur bed check karein. Transfer hua ho toh nayi location milayein.
+Care record|Nursing assessment mein vitals, risk aur care plan enter karein. Status Under care hoga. Record observations se har round ke measurements aur notes add karein.
+Scheduled tasks|Complete task par task aur outcome save karein. Active signed prescription ke liye Schedule dose mein prescription, time slot aur instructions link karein.
+Administration record|Administer medication mein wahi prescription aur scheduled slot select karein. Hospital verification aur response record karein. Already recorded slot par duplicate entry na banayein.
+Shift handover|Pending tasks aur notes save karein. Agli nurse ko current status aur outstanding work verify karwayein. Handover ki history kholkar dikhayein.
+!Patient page|Clinical notes mein available recent observations aur vital trends dekh sakte hain. Entry missing ho toh original Nursing record verify karein.
+#
+Surgery & OT|Operation theatre workflow|Surgeon • Anaesthesiologist • OT Coordinator|Request > Clearance > Theatre > Recovery
+Surgeon|Request surgery mein patient, procedure, indication aur priority record karein. Clinical clearance mein assessment aur Record consent mein documented consent enter karein.
+Anaesthesia|Pre-anaesthetic assessment mein risk aur plan record karein. Reviewed status ke baad OT coordinator ko case dein.
+OT coordinator|Schedule theatre mein theatre, date, time aur duration chunein. Overlap aaye toh slot dobara check karein. Readiness check mein required checklist record karein.
+Operation record|Surgeon Time out mein verification kare. Operative record mein findings, implants aur notes record kare. Recovery status verify karein.
+Recovery aur sign-off|Anaesthesia team Recovery assessment mein vitals aur assessment save kare. Stable ke baad surgeon Sign operation mein summary record kare.
+!Schedule change|Scheduled case par coordinator Postpone surgery reason ke saath kare. Reviewed case par surgeon Cancel operation kar sakta hai. OT status ko hospital discharge na samjhein.
+#
+Laboratory|Sample se released report tak|Doctor → Lab Technician → Lab Verifier → Doctor|Ordered > Collected > Verified > Released
+Order|Doctor Assessed record → Order laboratory test. Test, priority aur indication save karein. Dashboard → Laboratory mein workload aur Laboratory workspace mein actual order verify karein.
+Sample collection|Technician Collect specimen mein specimen aur barcode record kare. Problem ho toh Reject specimen mein reason de. Order dobara Ordered stage par aayega.
+Processing|Accession mein accession ID dein. Process specimen mein analyzer record karein. Enter result mein result, units, reference range aur flag verify karein. Import analyzer result demo option bhi ho sakta hai.
+Verification|Lab Verifier Verify result mein review record kare. Release report mein impression save kare. Verified aur Released alag stages hain.
+Doctor review|Doctor released report kholkar Acknowledge report mein notes save kare. Correction ke liye verifier Request correction mein reason de. Updated result ko phir verify aur release karein.
+!Example|CBC order Processing mein hai toh technician processing aur result check kare. Verification pending hai toh verifier ko order ID dein. Pending count report result nahi hai.
+#
+Radiology|Scan aur imaging report|Doctor → Radiology Technician → Radiologist|Order > Schedule > Study > Report
+Doctor|Order imaging mein modality, region aur indication record karein. Imaging order reference technician ko dein.
+Technician|Schedule scan se date, time aur room set karein. Safety screening mein required checklist verify karein. Complete study mein study ID aur notes enter karein.
+Radiologist|Acquired study par Sign report mein findings, impression aur flag save karein. Signed report ka review karke Release report chunein.
+Doctor aur patient|Doctor released report ko Acknowledge report se review record kare. Patient portal mein authorized released report check karein.
+Correction|Radiologist Add report addendum mein reason aur additional note record kare. Original report reference aur updated history verify karein.
+!Identity check|Order ID request batata hai. Study ID completed imaging study ko identify karta hai. Report share karne se pehle UHID aur dono references match karein.
+#
+Pharmacy & stores|Medicine issue aur stock purchase|Doctor • Pharmacist • Storekeeper • Admin|Prescription > Dispense > Reorder > Receive
+Prescription|Doctor Sign prescription mein medicine, quantity, instructions aur allergy review record kare. Pharmacy mein Signed prescription dhoondhein.
+Dispense|Pharmacist patient, medicine, batch aur expiry check kare. Dispense mein Units supplied bhare. Partial ho toh remaining quantity dekhe. Authorized return ke liye Return unused units action aur record verify kare.
+Stock review|Dashboard → Pharmacy stock. Low stock aur Out of stock records alag kholein. Medicine, quantity, reorder level, batch aur expiry milayein. Operational balance store record mein verify karein.
+Purchase|Storekeeper Procurement → Raise requisition mein medicine, quantity aur reason de. Admin Approve purchase ya Reject purchase kare. Approval ke baad Issue purchase order mein vendor aur unit cost dein.
+Receive aur transfer|Receive stock mein batch, expiry aur goods receipt reference (GRN) enter karein. Transfer stock mein source store, destination, batch aur quantity verify karein. Quarantine batch ko release karne ke liye admin review chahiye.
+!Check|Purchase approve karne se stock receive nahi hota. Receipt aur batch balance verify karein. Demo dashboard ke seeded totals ko live inventory ka proof na maanein.
+#
+Billing|Invoice se receipt tak|Billing / Cashier • Finance approval|Unbilled > Invoiced > Payment > Receipt
+Charge check|Billing mein patient aur service reference search karein. Signed encounter ke consultation charge ko verify karein. Duplicate charge dikhe toh pehle source record check karein.
+Deposit ya discount|Unbilled record par Apply deposit mein amount aur method dein. Discount chahiye toh Request discount mein reason dein. Finance ke approval ya rejection ke baad payable amount dobara dekhein.
+Invoice generate karein|Generate invoice → Review → Confirm. Invoice number aur due amount note karein. Collect payment mein actual amount aur method record karein. Part paid ho toh remaining due check karein.
+Receipt aur refund|Receipt par patient, method, amount aur balance milayein. Paid record par Request refund mein reason aur amount dein. Finance Approve refund ya Reject refund karega.
+Shift close|Close shift mein declared cash aur reconciliation notes record karein. Discrepancy ho toh transaction reference ke saath finance ko dein.
+!Practice example|₹600 invoice par ₹200 record hua toh ₹400 baaki hai, agar koi aur adjustment nahi hai. ₹600 ko dobara collect na karein. Demo real money transfer nahi karta.
+#
+Insurance|Policy se claim settlement tak|Billing team • Finance • Insurance workspace|Verify > Authorize > Submit > Settle
+Policy verify|Verify policy mein patient, insurer, policy aur expiry enter karein. Check eligibility mein coverage record karein.
+Pre-authorization|Request authorization mein estimate dein. Finance Authorize mein limit record kare ya Deny authorization mein reason de. Approval limit aur paid amount alag hain.
+Claim banana|Authorized policy ke liye Prepare claim mein matching outstanding invoice aur documents link karein. Submit claim mein reference save karein.
+Query ya denial|Record TPA query mein message aur reference rakhein. Respond to query se documents dein. Denied case mein Appeal ke liye supporting documents chahiye.
+Settlement|Finance Approve claim mein approved amount aur Settle claim mein settlement reference record kare. Invoice par remaining balance verify karke billing team ko handover kare.
+!Trainer check|Insurer ki eligibility, authorization, claim approval aur actual settlement chaar alag stages hain. Demo mein save hua reference external insurer confirmation ka proof nahi hai.
+#
+Finance & Revenue|Collections aur accounts ka review|Finance / Accountant • Admin approvals|Period > Review > Reconcile > Close
+Revenue kahan hai?|Authorized sidebar → Revenue. Facility, date range aur department choose karein. Collections aur trend dekhein. Invoice raised aur amount collected ko alag compare karein.
+Financial statements|Finance & Accounts mein period aur cost centre select karein. Trial balance se account totals, Profit and loss se period ki income aur expenses, Balance sheet se balances dekhein. Available ho toh Export CSV karein.
+Journal|Add account se zaroori account banayein. Create journal mein debit aur credit accounts, equal amounts, cost centre aur description verify karein. Admin Approve journal kare.
+Reconcile|Posted entry → Reconcile → bank reference. Vendor payable par Pay vendor aur reference record karein. Galat reconciled entry par Request reversal ko admin review kare.
+Period close|Finance Submit close mein checklist de. Admin Close period review kare. Changes zaroori hon toh Finance Request reopening reason de aur Admin Reopen period approve kare.
+!Mismatch aaye toh|Same facility aur dates compare karein. Part payments, deposits, refund aur posting status dekhein. Transaction reference se source receipt milayein.
+#
+Settlement|Doctor fees ka settlement|Hospital Admin → Finance → Admin → Finance|Contract > Calculate > Approve > Payout
+Contract|Settlement mein clinician aur contract period verify karein. Admin Approve contract kare. Period mein signed consultations ka evidence check karein.
+Calculation|Finance Calculate fees mein evidence de. Calculated amount aur eligible visits ko contract se match kare. Ek hi visit ko dobara count na karein.
+Review|Compliance check aur Finance approval complete karein. Admin Second approval ke baad Payable status verify kare.
+Exception|Record compliance exception mein reason aur evidence reference rakhein. Admin Resolve exception review ke baad contract status dobara check kare.
+Payout|Finance Simulate payout mein reference dale. Paid ke baad Issue statement se statement reference record kare.
+!Staff se poochhein|Patient ka bill Paid dikh raha hai. Kya doctor payout bhi ho gaya? Nahi. Settlement ka contract, approval aur payout reference alag verify hoga.
+#
+Patient portal|Patient aur caregiver ko kya dikhega?|Patient • Authorized caregiver • Call Centre|Sign in > Patient > Record > Request
+Login aur identity|Patient apne linked account se sign in kare. Caregiver ko permitted dependent select karna hoga. Name aur UHID match karke hi record kholein.
+Visit aur reports|Appointment date, doctor aur status dekhein. Released reports, available prescriptions aur bill details review karein. Draft report ke liye release status check karwayein.
+Callback request|Request callback mein short message save karein. Call Centre callback record khole aur Record callback mein response record kare. Slot confirm karne ke liye assigned PA ko bheje.
+Communication preference|Patient Change communication preference mein channel aur preference save kare. Preference update ko actual message delivery se alag samjhein.
+!Privacy|Wrong dependent ya missing access par kaam rokein. Admin se patient link aur permission check karwayein. Kisi aur ka login ya unauthorized export use na karein.
+#
+Reporting|Reports, AI Assistant aur automation|Admin • Authorized reporting roles|Scope > Preview > Verify > Review
+Reports & Analytics|Metric, period aur scope choose karein. Filtered records ko dashboard ke same period se compare karein. Review report mein metric, scope aur notes save karein. Export se pehle sensitive columns dekhein.
+AI Assistant|Supported metric chunein. Generate summary par output padhein. Example mein 12 occupied aur 21 total beds ka 57.1% result board se milayein. Phir Mark reviewed aur available JSON export use karein.
+Automation|Rule select karein. Trigger, owner, schedule, action aur preview mein matching records dekhein. Disabled rule par approved change ke baad hi Enable use karein.
+Practice run|Pehle Dry run karein. Expected matches sahi hon tabhi Run automation use karein. Run history mein status aur affected references verify karein.
+Failure check|Simulate failure training ke liye hai. Failed run par reason dekhein aur retry se pehle completed actions verify karein. Duplicate execution se bachein.
+!Boundary|Summary aur automation internal demo hain. Clinical decisions, real SMS, bank transfer ya background service delivery ke liye inhe proof na maanein.
+#
+Administration|Settings, access audit aur downtime|Admin • System Admin • Compliance / Auditor|Review > Change > Confirm > Audit
+Access review|User Management mein active roles aur assigned facilities dekhein. Access audit mein login aur permission activity khojein. Review access mein period, findings aur follow-up owner save karein.
+Operational history|Patient ya booking record par Activity history dekhein. Actor, time, reference aur status ko change request se match karein. Read-only auditor ko action buttons milna zaroori nahi hai.
+Settings|Administration mein Add department, Add vendor, Change service price aur Update reservation policy jaise authorized actions hain. Amount, duration aur reason verify karein. Regular hours Doctor Management mein set karein.
+Downtime|Open downtime mein affected service aur reason record karein. Hospital ka approved fallback process follow karein. Restore service mein resolution aur review save karein.
+Backup evidence|System Admin Log backup evidence mein reference, checksum aur storage location record kare. Verify recovery mein test result aur review save kare. Evidence entry khud backup create nahi karti.
+!Demo data reset|Reset Demo Data se saved practice work hat sakta hai. Routine training mein reset ki zaroorat nahi hai. Session ke end par Log out karein.
+#
+Practice|Admin ka 30-minute live demo|Trainer • Ek patient, ek branch, ek browser profile|Show > Practice > Handover > Verify
+00–05 min • Admin|Facility aur dashboard kholein. Staff se teen numbers poochhein. Available beds kitne hain? Lab pending kitne hain? Kaunsi stock entries out of stock hain? Source cards kholkar verify karein.
+05–10 min • Reception|Ek synthetic patient search karein. Naya patient ho toh register karein. UHID likhein. Department aur preferred doctor dikhayein. Staff se poochhein ki abhi slot confirm hua ya nahi.
+10–15 min • Doctor PA|Assigned doctor ka open time chunein. UHID select karke booking confirm karein. Appointment ID likhein. Front Desk ko UHID, appointment ID aur time dein.
+15–20 min • Reception aur Nurse|Aaj ki visit par Check in aur Issue token karein. Nurse se Record vitals complete karwayein. Ready status aur token compare karein.
+20–25 min • Doctor|Start consultation, Document assessment aur applicable demo order dikhayein. Follow-up request ya sign-off ka result verify karein. OPD record number note karein.
+25–30 min • Review|Billing charge dekhein. Alag sample admission se Cleaning aur Available ka difference dikhayein. Staff ko roles swap karke steps repeat karne dein.
+!Practice log|UHID __________   Appointment __________   Token ______   OPD __________   Trainer __________   Date __________
+#
+Quick reference|Kaam ruk jaaye toh kya karein?|Help desk • Shift supervisor|Identity > Role > Status > Escalate
+Book appointment nahi dikh raha|Active linked Doctor PA check karein. Admin, Reception aur Doctor ka login booking confirmation ke liye use na karein. PA assignment aur department dekhein.
+Doctor ya slot missing|Facility, date, weekly hours, effective date, break, leave aur booking capacity check karein. Hold expire ho toh available time dobara chunein.
+Doctor consultation shuru nahi kar paa raha|Booked → Checked in → In queue → Ready ka status check karein. Missing action ke liye Reception ya Nurse se sampark karein.
+Report nahi mil rahi|Lab mein Release report aur radiology mein release status check karein. Patient portal par linked UHID aur caregiver permission verify karein.
+Bed available nahi hua|Discharge approval, completion, linked admission aur cleaning task check karein. Mark as clean se pehle actual safai verify karein.
+Record ya count match nahi hota|Search clear karein. Hospital, role, date range aur filters milayein. Same browser profile mein refresh karein. Duplicate submit se pehle history dekhein.
+!Help desk ko kya dein?|Module, role, facility, time, masked reference, expected result aur actual error bhejein. Password, OTP aur unmasked patient details share na karein.

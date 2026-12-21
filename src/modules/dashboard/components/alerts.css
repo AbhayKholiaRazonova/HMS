@@ -1,0 +1,210 @@
+[data-severity="Critical"] {
+  --tone: #b42332;
+  --wash: #fff1f2;
+  --edge: #fac9ce;
+}
+[data-severity="High"] {
+  --tone: #b3440a;
+  --wash: #fff4eb;
+  --edge: #f9d6bb;
+}
+[data-severity="Medium"] {
+  --tone: #895905;
+  --wash: #fffae6;
+  --edge: #f3e1a0;
+}
+[data-severity="Informational"] {
+  --tone: #205ca5;
+  --wash: #eff7ff;
+  --edge: #c8dff9;
+}
+.dark [data-severity="Critical"] {
+  --tone: #ffa1ac;
+  --wash: #351e2a;
+  --edge: #693343;
+}
+.dark [data-severity="High"] {
+  --tone: #ffb892;
+  --wash: #36251e;
+  --edge: #69412a;
+}
+.dark [data-severity="Medium"] {
+  --tone: #f6d67d;
+  --wash: #322c1d;
+  --edge: #62512a;
+}
+.dark [data-severity="Informational"] {
+  --tone: #a2cfff;
+  --wash: #152b45;
+  --edge: #2d527b;
+}
+.dashboard .alert-panel {
+  gap: 16px;
+  padding: 20px;
+}
+.alert-board {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.alert-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.alert-tools [data-slot="select-trigger"] {
+  max-width: 100%;
+  font-size: 12px;
+  height: 34px;
+}
+.alert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.alert-board .alert-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  box-shadow: none;
+  transition: border-color 0.15s;
+}
+.alert-board .alert-tile:hover,
+.alert-board .alert-tile:focus-within {
+  border-color: var(--tone);
+}
+.alert-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+}
+.alert-link svg {
+  flex: none;
+  color: var(--tone);
+}
+.alert-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.alert-link:focus-visible::after {
+  outline: 2px solid var(--tone);
+  outline-offset: -3px;
+}
+.alert-level[data-slot="badge"] {
+  background: color-mix(in srgb, var(--tone) 9%, var(--wash));
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 650;
+  gap: 5px;
+  padding: 4px 9px;
+  border: none;
+  border-radius: 20px;
+}
+.alert-level[data-slot="badge"] svg {
+  width: 14px;
+  height: 14px;
+}
+.alert-state,
+.alert-bottom span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--foreground);
+}
+.alert-state i {
+  height: 6px;
+  width: 6px;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.alert-meta,
+.alert-bottom span,
+.alert-summary [data-slot="dialog-description"] {
+  color: color-mix(in srgb, var(--foreground) 75%, var(--wash));
+}
+.alert-meta {
+  font-size: 12px;
+  padding-bottom: 8px;
+}
+.alert-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+  min-height: 40px;
+}
+.alert-bottom [data-slot="button"] {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  height: 28px;
+  padding-inline: 9px;
+  background: var(--card);
+  border-color: var(--edge);
+  color: var(--tone);
+  box-shadow: none;
+}
+.alert-bottom [data-slot="button"]:hover {
+  background: var(--tone);
+  color: var(--wash);
+}
+.alert-detail .alert-summary {
+  background: var(--wash);
+  border-bottom: 1px solid var(--edge);
+  padding: 24px 42px 20px 24px;
+  gap: 10px;
+}
+@container (max-width:940px) {
+  .alert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:615px) {
+  .alert-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alert-tools [data-slot="select-trigger"] {
+    width: calc(50% - 4px);
+    min-width: 0;
+  }
+  .alert-tools > div:first-child {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .dashboard .alert-panel {
+    padding: 12px;
+  }
+  .alert-panel h2 {
+    font-size: 13px;
+  }
+  .alert-panel > div:first-child {
+    flex-wrap: wrap;
+  }
+  .alert-board .alert-tile {
+    padding: 13px;
+  }
+}
