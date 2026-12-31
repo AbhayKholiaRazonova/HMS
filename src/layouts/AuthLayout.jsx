@@ -74,7 +74,7 @@ function Hospital() {
 }
 export default function AuthLayout({ children }) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
+    <main className="auth-screen grid min-h-dvh lg:grid-cols-2">
       <aside className="hidden lg:flex flex-col justify-between bg-[linear-gradient(145deg,#091f39_25%,#104e60)] text-white overflow-hidden">
         <div className="px-[10%] pt-12">
           <Brand />

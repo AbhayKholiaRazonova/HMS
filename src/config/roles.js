@@ -642,6 +642,15 @@ export const definitions = [
     ],
   },
   {
+    id: "LAB_ASSISTANT",
+    name: "Lab Assistant",
+    email: "labassistant@hms.demo",
+    description: "Laboratory intake and sample collection",
+    permissions: ["lab.specimens.collect"],
+    stats: [],
+    nav: [{ title: "Lab workflow", permission: "lab.specimens.collect" }],
+  },
+  {
     id: "AI_SERVICE",
     name: "AI Service Identity",
     description: "Scoped non-interactive service identity",

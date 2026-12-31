@@ -67,6 +67,8 @@ import { Button } from "@/components/ui/button";
 import { Brand, ConfirmDialog, Theme, Pick } from "@/components/common";
 import { useAuth, selectNav, run } from "@/app/store";
 import { hasAnyPermission } from "@/utils/authorization";
+import { can, pharmacy } from "../modules/billing/access.js";
+import { labAccess } from "@/modules/laboratory/access";
 function AppSidebar({ items, mount }) {
   const { user } = useAuth();
   const { setOpenMobile, state } = useSidebar();
@@ -79,6 +81,7 @@ function AppSidebar({ items, mount }) {
               Dashboard: LayoutDashboard,
               Emergency: Siren,
               Laboratory: FlaskConical,
+              "Lab workflow": FlaskConical,
               "Pharmacy stock": Pill,
               Patients: UsersRound,
               Appointments: CalendarDays,
@@ -322,12 +325,28 @@ export default function MainLayout() {
       title: portal ? "My records" : "Workspaces",
       path: portal ? "/work/18" : "/work",
     },
+    ...(can(user, "view") ? [{ title: "Billing", path: "/accounts" }] : []),
+    ...(pharmacy(user) ? [{ title: "Pharmacy", path: "/dispensary" }] : []),
+    ...(labAccess(user)
+      ? [
+          {
+            title: portal ? "My lab reports" : "Lab workflow",
+            path: "/laboratory",
+          },
+        ]
+      : []),
     ...(match(user, "A")
       ? [{ title: "Doctor Management", path: "/doctors" }]
       : []),
     ...(match(user, "AD") && !portal ? services : []),
     ...modulesFor(user)
-      .filter((n) => !portal && n !== 18)
+      .filter(
+        (n) =>
+          !portal &&
+          n !== 18 &&
+          !(n === 14 && can(user, "view")) &&
+          !(n === 12 && pharmacy(user)),
+      )
       .map((n) => ({
         title:
           {
@@ -353,10 +372,11 @@ export default function MainLayout() {
         ]
       : nav.filter(
           (x) =>
-            x.admin ||
-            portal ||
-            x.permission === "appointments.mine" ||
-            !modulesFor(user).length,
+            (x.admin ||
+              portal ||
+              x.permission === "appointments.mine" ||
+              !modulesFor(user).length) &&
+            x.role !== "LAB_ASSISTANT",
         )),
   ];
   const patient =
@@ -396,7 +416,7 @@ export default function MainLayout() {
       </div>
     );
   return (
-    <SidebarProvider style={{ "--sidebar-width": "clamp(204px,14.5vw,252px)" }}>
+    <SidebarProvider style={{ "--sidebar-width": "clamp(224px,16.5vw,260px)" }}>
       <AppSidebar items={items} mount={mount} />
       <SidebarInset className="min-w-0 bg-background">
         <AppHeader items={items} />

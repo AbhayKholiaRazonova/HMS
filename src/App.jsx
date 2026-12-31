@@ -26,7 +26,13 @@ const PatientDetails = lazy(
 const Operations = lazy(() => import("./modules/operations/Operations"));
 const DoctorSchedule = lazy(() => import("./modules/dashboard/DoctorSchedule"));
 const Workspace = lazy(() => import("./modules/dashboard/Workspace"));
+const Accounts = lazy(() => import("./modules/billing/Accounts"));
+const DoctorPage = lazy(() => import("./modules/billing/Overview"));
+const Laboratory = lazy(() => import("./modules/laboratory/Laboratory"));
 function Dashboard() {
+  const { user } = useAuth();
+  if (user.roles.length === 1 && user.roles[0] === "LAB_ASSISTANT")
+    return <Navigate to="/laboratory" replace />;
   return (
     <Suspense fallback={<Skeleton className="h-96" />}>
       <Workspace />
@@ -34,7 +40,7 @@ function Dashboard() {
   );
 }
 import { Profile, Facilities } from "./modules/dashboard/Dashboard";
-import Users from "./modules/users/Users";
+const Users = lazy(() => import("./modules/users/Users"));
 import Roles from "./modules/roles/Roles";
 import History from "./modules/audit/History";
 import { Button } from "./components/ui/button";
@@ -193,6 +199,26 @@ export default function App() {
         <Route path="403" element={<Message code={403} />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
+            <Route path="doctor/:section" element={<DoctorDetails />} />
+            {["accounts", "dispensary"].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Suspense fallback={<Skeleton className="h-80" />}>
+                    <Accounts rx={path === "dispensary"} />
+                  </Suspense>
+                }
+              />
+            ))}
+            <Route
+              path="laboratory"
+              element={
+                <Suspense fallback={<Skeleton className="h-80" />}>
+                  <Laboratory />
+                </Suspense>
+              }
+            />
             <Route
               path="booking"
               element={
@@ -270,7 +296,9 @@ export default function App() {
                 element={
                   <PermissionRoute permission={permission}>
                     {path.includes("/users") ? (
-                      <Users key={path} />
+                      <Suspense fallback={<Skeleton className="h-80" />}>
+                        <Users key={path} />
+                      </Suspense>
                     ) : path.endsWith("roles") ||
                       path.endsWith("permissions") ? (
                       <Roles key={path} />
@@ -287,5 +315,15 @@ export default function App() {
         <Route path="*" element={<Navigate replace to="/404" />} />
       </Routes>
     </>
+  );
+}
+function DoctorDetails() {
+  const { user } = useAuth();
+  return user.roles.includes("DOCTOR") ? (
+    <Suspense fallback={<Skeleton className="h-80" />}>
+      <DoctorPage user={user} key={user.id + user.facility} />
+    </Suspense>
+  ) : (
+    <Navigate to="/403" replace />
   );
 }

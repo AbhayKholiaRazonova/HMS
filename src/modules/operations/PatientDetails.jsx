@@ -7,7 +7,11 @@ import {
   MapPin,
   Stethoscope,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
+import { can } from "../billing/access";
+import { showProgress } from "./inpatientCare";
+const InpatientProgress = lazy(() => import("./InpatientProgress"));
+const LabShortcut = lazy(() => import("../laboratory/Shortcut"));
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   LineChart,
@@ -27,11 +31,12 @@ import {
   Field,
   StatusBadge,
 } from "@/components/common";
-import db from "@/mocks/dashboardData.json";
+import db from "@/mocks/dashboardSeed.js";
 import { allowed, match, names } from "./flows";
 import { visible } from "./engine";
 import { readState, save } from "./service";
 import RegistrationDoctors from "./RegistrationDoctors";
+import { dischargeReports } from "./dischargeReports";
 import { patientIndex, arrival } from "./patientIndex";
 function Panel({ title, children }) {
   return (
@@ -45,7 +50,7 @@ function Panel({ title, children }) {
 }
 function Facts({ data }) {
   return (
-    <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="detail-facts grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {Object.entries(data)
         .filter(([, v]) => v != null && v !== "" && typeof v !== "object")
         .map(([k, v]) => (
@@ -59,6 +64,48 @@ function Facts({ data }) {
           </div>
         ))}
     </dl>
+  );
+}
+function ReportHistory({ reports, summary }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Panel title="Patient reports">
+      {summary && <Facts data={{ "Discharge summary": summary }} />}
+      {!reports.length && (
+        <p className="text-sm text-muted-foreground">
+          No lab or imaging reports available.
+        </p>
+      )}
+      {(expanded ? reports : reports.slice(0, 5)).map((r) => (
+        <article
+          key={r.id}
+          className="grid gap-3 rounded-xl border bg-muted/30 p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-semibold">
+                {[r.type, r.name].filter(Boolean).join(" / ")}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {r.id}
+                {r.date && " / " + dayjs(r.date).format("D MMM YYYY, HH:mm")}
+              </p>
+            </div>
+            <StatusBadge>{r.status}</StatusBadge>
+          </div>
+          {Object.values(r.details).some((v) => v != null) && (
+            <Facts data={r.details} />
+          )}
+        </article>
+      ))}
+      {reports.length > 5 && (
+        <Button variant="outline" onClick={() => setExpanded(!expanded)}>
+          {expanded
+            ? "Show fewer reports"
+            : "Show all reports (" + reports.length + ")"}
+        </Button>
+      )}
+    </Panel>
   );
 }
 export default function PatientDetails() {
@@ -98,6 +145,7 @@ function Profile({ user, id }) {
       (m) => allowed(user, m) && (m === 4 || clinical || (m === 7 && !limited)),
     )
     .flatMap((m) => visible(s, user, m).filter((r) => r.patient === id));
+  const progress = !limited && showProgress(user, s, p, current);
   const bookings = records.filter((r) => r.module === 4);
   const care = records.filter((r) => r.module > 4);
   const history = [patient, ...records]
@@ -127,15 +175,16 @@ function Profile({ user, id }) {
   ];
   const last = (key) => care.find((r) => r.data[key])?.data[key];
   const surgery = care.find((r) => r.module === 9);
-  const discharge =
-    current?.data.dischargedOn ||
-    (!current && seed?.status === "Discharged" ? seed.date : undefined);
-  const days = p.admittedOn
-    ? Math.max(
-        1,
-        dayjs(discharge || s.day).diff(dayjs(p.admittedOn), "day") + 1,
-      )
-    : null;
+  const discharge = p.dischargedOn;
+  const canAssign = p.admission !== "Discharged" && match(user, "AR");
+  const opd = p.patientType === "OPD";
+  const days =
+    p.admittedOn && dayjs(discharge || s.day).isValid()
+      ? Math.max(
+          1,
+          dayjs(discharge || s.day).diff(dayjs(p.admittedOn), "day") + 1,
+        )
+      : null;
   function update(label, input) {
     try {
       set(save(db, s, 3, id, "tool/" + label, { Patient: id, ...input }));
@@ -161,12 +210,12 @@ function Profile({ user, id }) {
           ["results", "Tests & medicines"],
         ]
       : []),
-    ["visits", "Appointments"],
+    ...(opd ? [["visits", "Appointments"]] : []),
     ...(!limited ? [["journey", "Care history"]] : []),
-    ...(match(user, "AR") ? [["assign", "Assign doctor"]] : []),
+    ...(canAssign ? [["assign", "Assign doctor"]] : []),
   ];
   return (
-    <main className="grid min-w-0 gap-4">
+    <main className="patient-profile grid min-w-0 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <Link
           className="flex items-center gap-2 hover:text-primary"
@@ -178,7 +227,7 @@ function Profile({ user, id }) {
       </div>
       <Container>
         <div className="flex flex-wrap items-center gap-4">
-          <div className="grid size-12 place-items-center rounded-2xl bg-teal-500/10 text-lg font-semibold text-teal-700 dark:text-teal-300">
+          <div className="patient-initials grid size-12 place-items-center rounded-2xl bg-teal-500/10 text-lg font-semibold text-teal-700 dark:text-teal-300">
             {p.patientName
               ?.split(" ")
               .slice(0, 2)
@@ -201,31 +250,47 @@ function Profile({ user, id }) {
               {p.admission !== "Not admitted" && (
                 <StatusBadge>{p.admission}</StatusBadge>
               )}
-              <span
-                className={
-                  "rounded-full px-3 py-1 text-xs font-medium " +
-                  (["Critical", "Serious"].includes(p.condition)
-                    ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                    : "bg-muted")
-                }
-              >
-                {p.condition}
-              </span>
+              {p.condition && (
+                <span
+                  className={
+                    "rounded-full px-3 py-1 text-xs font-medium " +
+                    (["Critical", "Serious"].includes(p.condition)
+                      ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                      : "bg-muted")
+                  }
+                >
+                  {p.condition}
+                </span>
+              )}
             </div>
+          )}
+          {can(user, "view") && (
+            <Button asChild variant="outline">
+              <Link to={"/accounts?patient=" + id}>Billing history</Link>
+            </Button>
+          )}
+          {match(user, "AD") && (
+            <Suspense fallback={null}>
+              <LabShortcut user={user} patient={id} />
+            </Suspense>
           )}
           <Button asChild variant="outline" className="sm:ml-auto">
             <Link to={"/work/3?record=" + id}>Manage registration</Link>
           </Button>
         </div>
         {!limited && (
-          <div className="grid gap-4 rounded-xl bg-teal-500/5 p-4 text-sm sm:grid-cols-3">
+          <div className="care-overview grid gap-4 rounded-xl bg-teal-500/5 p-4 text-sm sm:grid-cols-3">
             {[
-              [ClipboardList, "Reason for visit", p.reason],
+              [
+                ClipboardList,
+                opd ? "Reason for visit" : "Admission reason",
+                p.reason,
+              ],
               [Stethoscope, "Assigned doctor", p.doctor],
               [
                 MapPin,
-                "Location",
-                [p.department, p.ward, p.bed].filter(Boolean).join(" · "),
+                discharge ? "Last care location" : "Location",
+                p.location,
               ],
             ].map(([Icon, title, value]) => (
               <div key={title} className="flex gap-3">
@@ -252,7 +317,12 @@ function Profile({ user, id }) {
           ))}
         </TabsList>
         <TabsContent value="overview" className="grid gap-4">
-          {upcoming && (
+          {progress && (
+            <Suspense fallback={<p>Loading chart…</p>}>
+              <InpatientProgress {...{ s, p, current, seed }} />
+            </Suspense>
+          )}
+          {opd && upcoming && (
             <Container>
               <div className="flex flex-wrap items-center gap-4">
                 <CalendarDays className="text-primary" />
@@ -292,9 +362,11 @@ function Profile({ user, id }) {
             <Facts
               data={{
                 UHID: id,
-                Age: info.Age,
+                Age: discharge ? p.age || "Not recorded" : info.Age,
                 Gender: info.Gender,
-                Mobile: info.Mobile,
+                [discharge ? "Contact number" : "Mobile"]: discharge
+                  ? p.contact
+                  : info.Mobile,
                 ...(!limited && {
                   Address: info.Address,
                   "Emergency contact": info["Emergency contact"],
@@ -303,25 +375,34 @@ function Profile({ user, id }) {
                     registration?.date || patient.history.at(-1)?.time,
                   Department: p.department,
                   Specialization: p.speciality,
-                  Doctor: p.doctor,
-                  "Reason for visit": p.reason,
+                  [discharge ? "Assigned doctor" : "Doctor"]: p.doctor,
+                  [opd ? "Reason for visit" : "Admission reason"]: p.reason,
+                  ...(!opd && {
+                    Status: p.admission,
+                    Ward: p.ward,
+                    Room: p.room,
+                    Bed: p.bed,
+                    "Admission date": p.admittedOn,
+                    "Discharge date/time": discharge,
+                    "Previous condition": p.previousCondition,
+                  }),
                 }),
               }}
             />
           </Panel>
         </TabsContent>
         {!limited && (
-          <TabsContent value="journey">
+          <TabsContent value="journey" className="grid gap-4">
             <Panel title="Treatment journey">
               <div className="flex flex-wrap gap-2">
                 <StatusBadge>{p.patientType}</StatusBadge>
                 <StatusBadge>{p.admission}</StatusBadge>
-                <StatusBadge>{p.condition}</StatusBadge>
+                {p.condition && <StatusBadge>{p.condition}</StatusBadge>}
               </div>
               <Facts
                 data={{
                   "Current stage":
-                    (current?.status === "Discharged"
+                    (discharge
                       ? "Discharged"
                       : current?.status === "Cleared"
                         ? "Ready for discharge"
@@ -334,13 +415,14 @@ function Profile({ user, id }) {
                     )?.status ||
                     bookings[0]?.status ||
                     p.admission,
-                  "Supervising doctor": current?.data.Provider || p.doctor,
+                  [discharge
+                    ? "Previous treating doctor"
+                    : "Supervising doctor"]: current?.data.Provider || p.doctor,
                   Arrival: bookings.find((r) => r.data["Checked in at"])?.data[
                     "Checked in at"
                   ],
-                  "Current location":
-                    [p.ward, p.room, p.bed].filter(Boolean).join(" · ") ||
-                    (!discharge ? p.department : undefined),
+                  [discharge ? "Last care location" : "Current location"]:
+                    p.location,
                   Ward: p.ward,
                   Room: p.room,
                   Bed: p.bed,
@@ -371,7 +453,7 @@ function Profile({ user, id }) {
                     </li>
                   ))}
               </ol>
-              {match(user, "D") && (
+              {!discharge && match(user, "D") && (
                 <div className="flex flex-wrap gap-2">
                   <Pick
                     label="Patient condition"
@@ -396,9 +478,19 @@ function Profile({ user, id }) {
                 </div>
               )}
             </Panel>
+            {discharge && match(user, "AD") && (
+              <ReportHistory
+                reports={dischargeReports(db, s, user, id)}
+                summary={
+                  clinical
+                    ? care.find((r) => r.id === current?.id)?.data.Summary
+                    : undefined
+                }
+              />
+            )}
           </TabsContent>
         )}
-        {match(user, "AR") && (
+        {canAssign && (
           <TabsContent value="assign">
             <Panel title="Doctor assignment">
               <RegistrationDoctors
@@ -431,29 +523,31 @@ function Profile({ user, id }) {
             </Panel>
           </TabsContent>
         )}
-        <TabsContent value="visits">
-          <Panel title="Appointments">
-            {!bookings.length && "No visible appointments"}
-            {bookings.map((r) => (
-              <Link
-                key={r.id}
-                className="block rounded-xl border p-4 hover:bg-muted"
-                to={"/work/4?record=" + r.id}
-              >
-                <Facts
-                  data={{
-                    Doctor: r.data.Provider,
-                    Date: r.data.Date,
-                    Time: r.data.Time,
-                    Status: r.status,
-                    Arrival: arrival(r.status),
-                    Type: r.data.Type,
-                  }}
-                />
-              </Link>
-            ))}
-          </Panel>
-        </TabsContent>
+        {opd && (
+          <TabsContent value="visits">
+            <Panel title="Appointments">
+              {!bookings.length && "No visible appointments"}
+              {bookings.map((r) => (
+                <Link
+                  key={r.id}
+                  className="block rounded-xl border p-4 hover:bg-muted"
+                  to={"/work/4?record=" + r.id}
+                >
+                  <Facts
+                    data={{
+                      Doctor: r.data.Provider,
+                      Date: r.data.Date,
+                      Time: r.data.Time,
+                      Status: r.status,
+                      Arrival: arrival(r.status),
+                      Type: r.data.Type,
+                    }}
+                  />
+                </Link>
+              ))}
+            </Panel>
+          </TabsContent>
+        )}
         {clinical && (
           <TabsContent value="clinical" className="grid gap-4">
             <Panel title="Medical history & observations">
@@ -543,7 +637,12 @@ function Profile({ user, id }) {
         )}
         {clinical && (
           <TabsContent value="results" className="grid gap-4">
-            {!care.length && (
+            {progress && (
+              <Suspense fallback={null}>
+                <InpatientProgress {...{ s, p, current, seed }} resultsOnly />
+              </Suspense>
+            )}
+            {!progress && !care.length && (
               <Panel title="Tests & medicines">No clinical records yet.</Panel>
             )}
             {care

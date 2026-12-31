@@ -15,7 +15,7 @@ import {
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Checks } from "../users/Users";
+import { Checks } from "../users/Checks";
 export default function Roles() {
   const roles = useSelector((s) => s.roles),
     users = useSelector((s) => s.users),

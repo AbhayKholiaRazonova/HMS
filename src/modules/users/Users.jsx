@@ -1,4 +1,5 @@
-import seed from "@/mocks/dashboardData.json";
+import { defaults, grants, cashier } from "../billing/access";
+import seed from "@/mocks/dashboardSeed.js";
 import { readState } from "../operations/service";
 import { CardCollection } from "@/components/RecordCards";
 import { useState } from "react";
@@ -25,24 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { facilities, departments, statuses } from "@/mocks/data";
 import { resolve } from "@/utils/authorization";
+import { Checks } from "./Checks";
 const base = "/administration/users";
-export function Checks({ items, values, set }) {
-  return (
-    <div className="grid sm:grid-cols-2 gap-3">
-      {items.map(({ id, name }) => (
-        <label className="flex gap-2 items-center" key={id}>
-          <Checkbox
-            checked={values.includes(id)}
-            onCheckedChange={(v) =>
-              set(v ? [...values, id] : values.filter((x) => x !== id))
-            }
-          />
-          {name}
-        </label>
-      ))}
-    </div>
-  );
-}
 export default function Users() {
   const { id } = useParams(),
     users = useSelector((s) => s.users),
@@ -345,6 +330,70 @@ export default function Users() {
                 />
               </div>
             ))}
+          {!form.roles.some((x) =>
+            ["PATIENT", "CAREGIVER", "AI_SERVICE"].includes(x),
+          ) && (
+            <details className="rounded-xl border p-4">
+              <summary className="font-semibold cursor-pointer">
+                Accounts &amp; Billing ·{" "}
+                {form.accounts ? "Custom access" : "Role defaults"}
+              </summary>
+              <p className="my-2 text-sm">
+                Choose individual permissions. View billing accounts is required
+                for all billing actions.
+              </p>
+              <div className="filters">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    update("accounts", [
+                      ...new Set([...defaults(form.roles), ...cashier]),
+                    ])
+                  }
+                >
+                  Enable cashier access
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => update("accounts", undefined)}
+                >
+                  Role defaults
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => update("accounts", [])}
+                >
+                  Disable billing
+                </Button>
+              </div>
+              <div className="grid gap-3 mt-4 sm:grid-cols-2">
+                {Object.entries(grants).map(([key, name]) => {
+                  const list = form.accounts ?? defaults(form.roles);
+                  return (
+                    <label className="flex gap-2 items-center" key={key}>
+                      <Checkbox
+                        checked={list.includes(key)}
+                        onCheckedChange={(v) =>
+                          update(
+                            "accounts",
+                            v
+                              ? [...new Set([...list, "view", key])]
+                              : key === "view"
+                                ? []
+                                : list.filter((x) => x !== key),
+                          )
+                        }
+                      />
+                      {name}
+                    </label>
+                  );
+                })}
+              </div>
+            </details>
+          )}
           <label className="filters">
             <Checkbox
               checked={form.mfa}

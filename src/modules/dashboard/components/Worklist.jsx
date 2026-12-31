@@ -75,37 +75,75 @@ export function Status({ value }) {
     </Badge>
   );
 }
+function registryColor(row) {
+  if (row.admission === "Discharged") return "slate";
+  if (row.condition === "Critical" || row.urgency === "Critical") return "rose";
+  if (row.ward === "ICU") return "amber";
+  if (row.patientType === "IPD") return "violet";
+  return row.appointmentTime ? "teal" : "blue";
+}
+
 function DashboardRecord({ row, fields, view }) {
   if (row.categoryKey && row.uhid) {
     const kind = row.categoryKey,
       appt = kind === "appointments",
-      opd = kind === "encounters",
-      total = kind === "patients";
+      opd = row.patientType === "OPD",
+      discharged = row.admission === "Discharged",
+      total = kind === "patients",
+      patientCard = [
+        "registry",
+        "patients",
+        "beds",
+        "encounters",
+        "admissions",
+      ].includes(kind);
     const keys =
-      kind === "emergencyCases"
-        ? ["acuity", "status", "date", "time", "wait", "contact"]
-        : appt
-          ? ["date", "time", "checkIn", "checkedInAt", "contact", "reason"]
-          : opd
-            ? ["contact", "date", "appointmentTime", "wait"]
-            : [
-                "contact",
-                "age",
-                "gender",
-                "admission",
-                "condition",
-                "ward",
-                "room",
-                "bed",
-                "admittedOn",
-                "reason",
-                "appointmentDate",
-                "appointmentTime",
-              ];
+      discharged && !appt
+        ? [
+            "contact",
+            "age",
+            "admittedOn",
+            "reason",
+            "previousCondition",
+            "dischargedOn",
+            "previousTreatmentSummary",
+            "location",
+          ]
+        : kind === "emergencyCases"
+          ? ["acuity", "status", "date", "time", "wait", "contact"]
+          : appt
+            ? ["date", "time", "checkIn", "checkedInAt", "contact", "reason"]
+            : opd
+              ? [
+                  "contact",
+                  "age",
+                  "condition",
+                  "reason",
+                  "appointmentDate",
+                  "appointmentTime",
+                  "appointmentStatus",
+                  "appointmentDoctor",
+                  "location",
+                  "wait",
+                ]
+              : [
+                  "contact",
+                  "age",
+                  "gender",
+                  "admission",
+                  "condition",
+                  "ward",
+                  "room",
+                  "bed",
+                  "admittedOn",
+                  "reason",
+                ];
     return (
       <RecordCard
         to={"/patients/" + encodeURIComponent(row.uhid)}
-        className={total ? "patient-visit" : ""}
+        className={
+          patientCard ? "registry-card registry-" + registryColor(row) : ""
+        }
         title={row.patientName || row.uhid}
         person={row.patientName}
         subtitle={[
@@ -116,28 +154,70 @@ function DashboardRecord({ row, fields, view }) {
           .filter(Boolean)
           .join(" · ")}
         status={
-          kind === "emergencyCases"
-            ? row.acuity
-            : total
-              ? row.urgency
-              : row.status || row.admission
+          discharged && !appt
+            ? "Discharged"
+            : kind === "emergencyCases"
+              ? row.acuity
+              : !opd && !appt
+                ? row.admission
+                : total || kind === "registry"
+                  ? row.urgency || row.appointmentStatus
+                  : row.status || row.admission
         }
         meta={appt ? row.id : row.speciality}
         fields={keys
-          .filter((k) => fields.includes(k) && row[k] != null)
-          .map((k) => [label(k), row[k]])}
+          .filter(
+            (k) =>
+              fields.includes(k) &&
+              row[k] != null &&
+              (k !== "appointmentDoctor" ||
+                !fields.includes("doctor") ||
+                (!total && row.doctor !== row.appointmentDoctor)),
+          )
+          .map((k) => [
+            k === "dischargedOn"
+              ? "Discharge date/time"
+              : k === "admittedOn"
+                ? "Admission date"
+                : k === "condition" && row.ward === "ICU"
+                  ? "Current condition"
+                  : k === "location" && discharged
+                    ? "Last care location"
+                    : k === "reason" && !opd && !appt
+                      ? "Admission reason"
+                      : label(k),
+            k === "contact" &&
+            appt &&
+            row.checkIn === "Not arrived" &&
+            /\d/.test(row.contact) ? (
+              <a
+                className="relative z-10 text-primary underline"
+                href={"tel:" + row.contact}
+              >
+                Call {row.contact}
+              </a>
+            ) : (
+              row[k]
+            ),
+          ])}
+        action={
+          appt && row.checkIn === "Not arrived" ? (
+            <Link
+              className="record-link"
+              to={"/work/4?record=" + encodeURIComponent(row.id)}
+            >
+              Manage booking
+            </Link>
+          ) : undefined
+        }
       >
         {fields.includes("doctor") && (
-          <div className="rounded-lg bg-background/70 p-3 text-sm">
-            <small>
-              {total &&
-              row.appointmentTime &&
-              row.appointmentDoctor === row.doctor
-                ? "Appointment doctor"
-                : "Assigned doctor"}
-            </small>
+          <div className="assigned-provider rounded-lg bg-background/70 p-3 text-sm">
+            {patientCard && <Stethoscope size={19} aria-hidden="true" />}
+            <small>Assigned doctor</small>
             <div className="font-semibold">{row.doctor}</div>
             {total &&
+              fields.includes("appointmentDoctor") &&
               row.appointmentTime &&
               row.appointmentDoctor !== row.doctor && (
                 <p>Appointment · {row.appointmentDoctor}</p>
@@ -147,7 +227,7 @@ function DashboardRecord({ row, fields, view }) {
       </RecordCard>
     );
   }
-  if (row.urgency && row.appointmentDoctor) {
+  if (row.appointmentDoctor && (row.urgency || row.appointmentStatus)) {
     const show = (k) => fields.includes(k) && row[k];
     const slot = [
       show("appointmentDate") && display(row.appointmentDate, "date"),
@@ -168,7 +248,7 @@ function DashboardRecord({ row, fields, view }) {
         ]
           .filter(Boolean)
           .join(" · ")}
-        status={show("urgency") || undefined}
+        status={show("urgency") || show("appointmentStatus") || undefined}
         meta={[show("age") && "Age " + row.age, show("gender")]
           .filter(Boolean)
           .join(" · ")}
@@ -548,6 +628,33 @@ export function Worklist({ rows, title, open }) {
           </Button>
         )}
       </div>
+      {fields.includes("careGroup") && (
+        <div
+          role="group"
+          aria-label="Patient groups"
+          className="flex flex-wrap gap-2"
+        >
+          {["", "OPD", "IPD", "ICU", "Discharged"].map((group) => {
+            const selected = (filters.careGroup || "") === group;
+            return (
+              <Button
+                key={group}
+                size="sm"
+                variant={selected ? "default" : "outline"}
+                aria-pressed={selected}
+                onClick={() => update("careGroup", group)}
+              >
+                {group || "All Patients"}
+                <span className="text-xs tabular-nums opacity-80">
+                  {group
+                    ? rows.filter((r) => r.careGroup === group).length
+                    : rows.length}
+                </span>
+              </Button>
+            );
+          })}
+        </div>
+      )}
       {active.length > 0 && (
         <div className="flex gap-2 flex-wrap">
           {active.map(([k, v]) => (

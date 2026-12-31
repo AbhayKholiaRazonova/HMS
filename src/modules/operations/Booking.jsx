@@ -12,7 +12,7 @@ import {
   Pick,
   SearchInput,
 } from "@/components/common";
-import db from "@/mocks/dashboardData.json";
+import db from "@/mocks/dashboardSeed.js";
 import { readState, save, releaseHold } from "./service";
 import { hours, times, doctorsFor } from "./providers";
 import { availability } from "./advanced";
@@ -20,7 +20,7 @@ import { match } from "./flows";
 import { money, visible } from "./engine";
 export default function Booking() {
   const { user } = useAuth();
-  return match(user, "Q") ? (
+  return match(user, "QR") ? (
     <Wizard user={user} key={user.id + user.facility} />
   ) : (
     <Navigate to="/403" replace />
@@ -41,7 +41,7 @@ function Wizard({ user }) {
     Date: s.day,
     Time: "",
     Type: params.get("type") === "followup" ? "Follow-up" : "New visit",
-    Channel: "Doctor PA",
+    Channel: match(user, "Q") ? "Doctor PA" : "Front Desk",
     Complaint: "",
     Duration: "",
     Patient: params.get("patient") || "",
@@ -90,10 +90,10 @@ function Wizard({ user }) {
     : [];
   const found = patients
     .filter((x) =>
-      [x.patient, x.data["Full name"], x.data.Mobile]
+      [x.id, x.patient, x.data["Full name"], x.data.Mobile]
         .join(" ")
         .toLowerCase()
-        .includes(query.toLowerCase()),
+        .includes(query.trim().toLowerCase()),
     )
     .slice(0, 6);
   const labels = ["Doctor & date", "Available slots", "Patient", "Review"];
@@ -317,26 +317,67 @@ function Wizard({ user }) {
       )}
       {step === 2 && (
         <Panel>
-          <SearchInput
-            value={query}
-            onChange={search}
-            placeholder="Search name, UHID or phone"
-          />
-          <div className="filters">
-            {found.map((r) => (
+          <div className="filters" role="group" aria-label="Patient type">
+            <Button
+              type="button"
+              aria-pressed={!newPatient}
+              variant={newPatient ? "outline" : "default"}
+              onClick={() => {
+                create(false);
+                fail("");
+              }}
+            >
+              Existing Patient
+            </Button>
+            {data.Type !== "Follow-up" && (
               <Button
                 type="button"
-                variant={person === r && !newPatient ? "default" : "outline"}
-                key={r.id}
+                aria-pressed={newPatient}
+                variant={newPatient ? "default" : "outline"}
                 onClick={() => {
-                  patch({ Patient: r.id, Previous: "" });
-                  create(false);
+                  create(true);
+                  patch({ Patient: "", Previous: "" });
+                  fail("");
                 }}
               >
-                {r.data["Full name"]} · {r.id}
+                New Patient
               </Button>
-            ))}
+            )}
           </div>
+          {!newPatient && (
+            <>
+              <SearchInput
+                value={query}
+                onChange={(value) => {
+                  search(value);
+                  patch({ Patient: "", Previous: "" });
+                }}
+                placeholder="Search name, UHID or phone"
+              />
+              <div className="filters">
+                {found.map((r) => (
+                  <Button
+                    type="button"
+                    variant={
+                      person === r && !newPatient ? "default" : "outline"
+                    }
+                    key={r.id}
+                    onClick={() => {
+                      patch({ Patient: r.id, Previous: "" });
+                      create(false);
+                    }}
+                  >
+                    {r.data["Full name"]} · {r.id}
+                  </Button>
+                ))}
+              </div>
+              {!found.length && (
+                <p role="status">
+                  No matching patient. Check the name, UHID or phone number.
+                </p>
+              )}
+            </>
+          )}
           {person && data.Type === "Follow-up" && (
             <div className="grid gap-2">
               <h2>Previous appointments</h2>
@@ -357,7 +398,7 @@ function Wizard({ user }) {
                 ))}
             </div>
           )}
-          {match(user, "Q") && (
+          {match(user, "QR") && (
             <div className="filters">
               Contact method{" "}
               <Pick
@@ -366,18 +407,6 @@ function Wizard({ user }) {
                 onChange={(Contact) => patch({ Contact })}
               />
             </div>
-          )}
-          {data.Type !== "Follow-up" && (
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => {
-                create(true);
-                patch({ Patient: "" });
-              }}
-            >
-              Register new patient
-            </Button>
           )}
           {newPatient && (
             <div className="grid gap-4 sm:grid-cols-2">

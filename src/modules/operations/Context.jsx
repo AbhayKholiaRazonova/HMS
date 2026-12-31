@@ -1,3 +1,4 @@
+import { can, pharmacy } from "../billing/access";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CommandItem } from "@/components/ui/command";
@@ -22,17 +23,71 @@ export function WorkspaceEntries({ user, close, alerts = false }) {
     };
   }, [user.facility]);
   if (!s || s.facility !== user.facility || allowed(user, 18)) return null;
-  if (alerts)
-    return inbox(s, user)
-      .slice(0, 5)
-      .map((e, i) => (
-        <DropdownMenuItem
-          key={i}
-          onSelect={() => go("/work/" + e.module + "?record=" + e.id)}
-        >
-          {e.label} · {e.id}
-        </DropdownMenuItem>
-      ));
+  if (alerts) {
+    const seenKey = "hms.seen." + s.facility + "." + user.id;
+    const seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
+    const permitted = new Set(inbox(s, user).map((e) => e.eventId));
+    return s.events
+      .flatMap((e) => {
+        const record = s.rows.find((x) => x.id === e.id);
+        if (!record) return [];
+        const person = s.rows.find((x) => x.id === record.patient)?.data[
+          "Full name"
+        ];
+        const appt = s.rows.find((x) => x.id === record.visit);
+        const clinical =
+          e.module === 14 &&
+          e.label === "Payment received" &&
+          appt &&
+          ((match(user, "D") && appt.data.Provider === user.name) ||
+            (appt.module === 7 && match(user, "MN")));
+        const target =
+          e.module === 14
+            ? can(user, "view")
+              ? "/accounts?id=" + e.id
+              : clinical
+                ? "/work/" + appt.module + "?record=" + appt.id
+                : null
+            : e.module === 12 && pharmacy(user)
+              ? "/dispensary?id=" + e.id
+              : permitted.has(e.eventId)
+                ? "/work/" + e.module + "?record=" + e.id
+                : null;
+        if (!target) return [];
+        const key = e.eventId || e.id + e.time;
+        return [
+          <DropdownMenuItem
+            key={key}
+            onSelect={() => {
+              seen.add(key);
+              localStorage.setItem(
+                seenKey,
+                JSON.stringify([...seen].slice(-250)),
+              );
+              go(target);
+            }}
+          >
+            <div>
+              {!seen.has(key) && "● "}
+              {person} · {e.label}
+              <br />
+              <small>
+                {record.department || record.data.Department || e.name} →{" "}
+                {clinical
+                  ? "Care team"
+                  : e.module === 14
+                    ? "Billing"
+                    : e.module === 12
+                      ? "Pharmacy"
+                      : "Workspace"}{" "}
+                · {e.id} · {new Date(e.time).toLocaleString()}
+              </small>
+            </div>
+          </DropdownMenuItem>,
+        ];
+      })
+      .slice(0, 6);
+  }
   if (!allowed(user, 3)) return null;
   const references = new Map();
   for (const m of [4, 7])

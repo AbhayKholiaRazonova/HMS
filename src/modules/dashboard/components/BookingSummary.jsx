@@ -4,19 +4,27 @@ import { Card } from "@/components/ui/card";
 import { Pick } from "@/components/common";
 import { availability } from "../../operations/advanced";
 import { hours, times, doctorsFor } from "../../operations/providers";
-import { visible } from "../../operations/engine";
+import { keyFor, visible } from "../../operations/engine";
 import { readState } from "../../operations/service";
-import db from "@/mocks/dashboardData.json";
-import { useMemo } from "react";
+import db from "@/mocks/dashboardSeed.js";
+import { useEffect, useMemo, useState } from "react";
 
 export function BookingSummary({ user, model, filters, change }) {
   const { role, preview } = model;
   const selected = filters.previewName;
   const pick = (previewName) => change({ ...filters, previewName });
-  const s = useMemo(
-    () => readState(db, filters.facility || user.facility),
-    [user.facility, filters.facility],
-  );
+  const facility = filters.facility || user.facility;
+  const initial = useMemo(() => readState(db, facility), [facility]);
+  const [latest, setLatest] = useState(null);
+  useEffect(() => {
+    const sync = (event) => {
+      if (!event.key || event.key === keyFor(db, facility))
+        setLatest(readState(db, facility));
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [facility]);
+  const s = latest?.facility === facility ? latest : initial;
   const sample = db.staff.filter((x) => x.roles.includes(role));
   const pa = role === "DOCTOR_PA",
     doctor = role === "DOCTOR";
@@ -38,6 +46,9 @@ export function BookingSummary({ user, model, filters, change }) {
       (!filters.status || r.status === filters.status),
   );
   const today = bookings.filter((x) => x.data.Date === s.day);
+  const queue = today
+    .filter((r) => ["In queue", "Ready"].includes(r.status))
+    .sort((a, b) => (a.data.Token || 0) - (b.data.Token || 0));
   const free = current.reduce(
     (n, p) =>
       n +
@@ -86,6 +97,19 @@ export function BookingSummary({ user, model, filters, change }) {
             value={identity.name}
             onChange={pick}
           />
+        )}
+        {!preview && role === "RECEPTIONIST" && (
+          <>
+            <Button asChild>
+              <Link to="/booking">Book appointment</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/work/3?view=existing">Existing Patient</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/work/4?view=today">Today's check-ins</Link>
+            </Button>
+          </>
         )}
         {!preview && pa && p?.status === "Active" && (
           <>
@@ -159,14 +183,37 @@ export function BookingSummary({ user, model, filters, change }) {
           );
         })}
       </div>
-      {(pa || doctor) && (
-        <div className="filters">
-          {today.slice(0, 5).map((r) => (
-            <span className="text-sm" key={r.id}>
-              {r.data.Time} · {r.status}
-            </span>
+      {pa && !preview && queue.length > 0 ? (
+        <div className="grid gap-2">
+          <strong>OPD queue</strong>
+          {queue.map((r) => (
+            <Link
+              key={r.id}
+              to={"/work/4?record=" + encodeURIComponent(r.id)}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 hover:bg-muted"
+            >
+              <span>
+                {r.data.Token ? "Token " + r.data.Token + " | " : ""}
+                {s.rows.find((x) => x.id === r.patient)?.data["Full name"] ||
+                  r.patient}{" "}
+                ({r.data.Time})
+              </span>
+              <span className="font-medium text-primary">
+                {r.status === "Ready" ? "Ready" : "View patient"}
+              </span>
+            </Link>
           ))}
         </div>
+      ) : (
+        (pa || doctor) && (
+          <div className="filters">
+            {today.slice(0, 5).map((r) => (
+              <span className="text-sm" key={r.id}>
+                {r.data.Time} · {r.status}
+              </span>
+            ))}
+          </div>
+        )
       )}
     </Card>
   );

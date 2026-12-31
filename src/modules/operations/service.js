@@ -1,3 +1,8 @@
+import { clearance, treatment } from "../billing/treatment.js";
+import { records } from "../billing/ledger.js";
+import { read as labState } from "../laboratory/store.js";
+import { clinicalEvent, find } from "../billing/engine.js";
+
 import { configure, command } from "./advanced.js";
 import { project } from "./projections.js";
 import { snapshot } from "../../services/mockApi.js";
@@ -19,6 +24,14 @@ export function save(db, source, m, id, label, input, dependent) {
   const state = readState(db, user.facility);
   if (JSON.stringify(state) !== JSON.stringify(source))
     throw Error("Records changed. Refresh before continuing.");
+  if (m === 14) throw Error("Use the central billing counter");
+  if (
+    m === 12 &&
+    (label === "Dispense" ||
+      (label === "Return unused units" && find(state, id)?.sales))
+  )
+    throw Error("Open Pharmacy to manage this prescription");
+  state.central = true;
   let next;
   if (label === "Reset Demo Data" && m === 21 && match(user, "AY")) {
     next = initial(db, user.facility);
@@ -43,11 +56,45 @@ export function save(db, source, m, id, label, input, dependent) {
       "Register patient",
       input,
     );
+    const registeredId = registered.events[0].id;
+    clinicalEvent(registered, user, "Register patient");
     next = transition(registered, user, m, null, label, {
       ...input,
-      Patient: registered.events[0].id,
+      Patient: registeredId,
     });
   } else next = transition(state, user, m, id, label, input, dependent);
+  const event = next.events[0];
+  delete next.central;
+  if (!label.startsWith("tool/")) clinicalEvent(next, user, label);
+
+  if (label === "Complete discharge") {
+    const admission = find(next, id);
+    const rows = records({ s: next, lab: labState(next.facility) });
+    const result = clearance(next, rows, admission);
+    if (result.status !== "Financially cleared" && !admission.exception)
+      throw Error(
+        result.status +
+          ". Finalize charges and collect outstanding payments or obtain a discharge exception from the administrator.",
+      );
+    admission.financialHandoff = {
+      ...result,
+      time: event.time,
+      actor: user.id,
+      exception: admission.exception,
+      documents: treatment(next, rows, {
+        patient: admission.patient,
+        visit: id,
+      }).map((b) => ({
+        id: b.id,
+        invoice: b.invoice,
+        total: b.data.Total,
+        paid: b.data.Paid,
+        balance: b.data.Balance,
+      })),
+    };
+  }
+  if (event && event !== next.events[0])
+    next.events.unshift(...next.events.splice(next.events.indexOf(event), 1));
   localStorage.setItem(keyFor(db, user.facility), JSON.stringify(next));
   return next;
 }

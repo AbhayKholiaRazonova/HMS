@@ -1,3 +1,5 @@
+import { can, pharmacy } from "../modules/billing/access.js";
+import { labAccess } from "../modules/laboratory/access.js";
 import { definitions } from "./roles.js";
 import { hasPermission } from "../utils/authorization.js";
 const admin = {
@@ -61,6 +63,9 @@ export function navigation(u) {
 
 export function authorizedReturn(u, path) {
   if (
+    (path === "/accounts" && can(u, "view")) ||
+    (path === "/dispensary" && pharmacy(u)) ||
+    (path === "/laboratory" && labAccess(u)) ||
     ["/dashboard", "/profile", "/settings/change-password"].includes(path) ||
     navigation(u).some((x) => x.path === path)
   )

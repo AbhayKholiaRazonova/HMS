@@ -1,3 +1,5 @@
+@import "./presentation.css";
+
 @layer base {
   body {
     font:
@@ -69,19 +71,20 @@ body {
   border-radius: var(--radius);
 }
 :root {
-  --radius: 12px;
-  --primary: #142943;
+  color-scheme: light;
+  --radius: 14px;
+  --primary: #096b68;
   --primary-foreground: #fff;
-  --foreground: #132437;
+  --foreground: #142942;
   --card-foreground: var(--foreground);
-  --background: #fff;
+  --background: #f3f7fb;
   --card: #fff;
-  --muted: #f4f6f7;
-  --muted-foreground: #637080;
-  --border: #e6eaee;
-  --input: var(--border);
+  --muted: #edf3f8;
+  --muted-foreground: #566b81;
+  --border: #dce5ef;
+  --input: #cddae7;
   --ring: #21aead;
-  --accent: #dff8f8;
+  --accent: #def5f1;
   --accent-foreground: #123448;
   --sidebar: #f6f8f9;
   --sidebar-foreground: #465467;
@@ -90,16 +93,16 @@ body {
   --sidebar-border: #edf0f2;
   --sidebar-accent: #e3f6f5;
   --sidebar-accent-foreground: var(--primary);
-  --chart-1: var(--primary);
-  --chart-2: #60d7d3;
-  --chart-3: #91aabf;
-  --chart-4: #36939b;
-  --chart-5: #5f77a4;
+  --chart-1: #087f80;
+  --chart-2: #5288ed;
+  --chart-3: #9a79e4;
+  --chart-4: #e49a41;
+  --chart-5: #39bea8;
   --success: #08766d;
   --warning: #975105;
   --positive: #d8faf4;
   --negative: #ffebed;
-  --shadow: 0 2px 7px rgb(22 45 66 / 0.035);
+  --shadow: 0 2px 4px #102e5005, 0 6px 18px #102e5007;
 }
 .dark {
   color-scheme: dark;
@@ -122,7 +125,7 @@ body {
   --sidebar-primary-foreground: #c4fffa;
   --sidebar-accent: #203646;
   --sidebar-accent-foreground: #e5faff;
-  --chart-1: #e1edf9;
+  --chart-1: #69d9d2;
   --chart-2: #50c9c6;
   --chart-3: #709ab7;
   --chart-4: #7d9de9;
@@ -180,7 +183,7 @@ body {
   font-weight: 550;
 }
 .hospital-content {
-  padding: 6px 22px 24px;
+  padding: 18px 22px 28px;
 }
 .hospital-content:has(.dashboard) {
   background: var(--background);
@@ -279,7 +282,7 @@ nav.portal a.active {
     justify-content: center;
   }
   .hospital-content {
-    padding: 6px 14px 18px;
+    padding: 14px 14px 20px;
   }
 }
 @media (max-width: 680px) {

@@ -1,4 +1,4 @@
-import seed from "../mocks/dashboardData.json" with { type: "json" };
+import seed from "../mocks/startup.js";
 import { authorizedReturn } from "../config/navigation.js";
 import { definitions, permissions } from "../config/roles.js";
 import {
@@ -26,7 +26,9 @@ function read() {
   const saved = JSON.parse(disk.getItem(key) || "null");
   if (!saved)
     return { users, roles: definitions, sessions: [], audit: [], hashes: {} };
-  for (const pa of users.filter((u) => u.provider))
+  for (const pa of users.filter(
+    (u) => u.provider || u.roles.includes("LAB_ASSISTANT"),
+  ))
     if (!saved.users.some((x) => x.id === pa.id || x.email === pa.email))
       saved.users.push(pa);
   const admin = saved.users.find((u) => u.id === "HM1201");
@@ -253,10 +255,19 @@ function writeUser(uid, data) {
       "Check role, facility, department and status",
     );
   if (status !== "Active") requireAccess("users.deactivate");
+  check(
+    data.accounts === undefined ||
+      (Array.isArray(data.accounts) &&
+        data.accounts.every((x) => typeof x === "string")),
+    "Invalid accounts permissions",
+  );
   const next = {
     assigned: [],
     dependents: [],
     ...old,
+    accounts: roles.some((x) => ["PATIENT", "CAREGIVER"].includes(x))
+      ? undefined
+      : data.accounts,
     id:
       uid ||
       "HM" +

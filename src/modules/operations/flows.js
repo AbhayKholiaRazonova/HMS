@@ -1,3 +1,4 @@
+import { can } from "../billing/access.js";
 export const names = [
   null,
   null,
@@ -70,7 +71,10 @@ export const readers = {
 export const match = (u, keys) =>
   [...keys].some((k) => u.roles.includes(roles[k]));
 export const allowed = (u, m) =>
-  !!u && u.status === "Active" && match(u, readers[m] || "");
+  !!u &&
+  u.status === "Active" &&
+  (m !== 14 || u.accounts === undefined || can(u, "view")) &&
+  match(u, readers[m] || "");
 export const modulesFor = (u) =>
   Object.keys(readers)
     .map(Number)
@@ -174,7 +178,7 @@ step(4, "Booked", "Reschedule", "RC", "Booked", "Date|Time|Reason");
 step(4, "Booked", "Cancel booking", "RC", "Cancelled", "Reason");
 step(4, "Booked", "Check in", "R", "Checked in");
 step(4, "Checked in", "Issue token", "R", "In queue");
-step(4, "In queue", "Record vitals", "N", "Ready", "Vitals|Allergies");
+step(4, "In queue", "Start consultation", "D", "In consultation", "History");
 step(4, "Ready", "Start consultation", "D", "In consultation", "History");
 step(
   5,
@@ -184,6 +188,7 @@ step(
   "Assessed",
   "Examination|Diagnosis|Plan",
 );
+step(5, "Assessed", "Add external report", "D", "Assessed");
 for (const [m, from] of [
   [5, "Assessed"],
   [6, "Assessed"],
@@ -231,6 +236,40 @@ step(
 step(7, "Requested", "Reserve bed", "M", "Reserved", "Bed");
 step(7, "Reserved", "Cancel reservation", "M", "Cancelled", "Reason");
 step(7, "Reserved", "Admit", "M", "Admitted", "Nurse");
+step(
+  7,
+  "Admitted",
+  "Record ward service",
+  "MN",
+  "Admitted",
+  "Ward service|Quantity|Service reference",
+);
+step(
+  7,
+  "Admitted",
+  "Complete hospital visit",
+  "D",
+  "Admitted",
+  "Visit reference|Notes",
+);
+step(
+  7,
+  "Admitted",
+  "Request ward medicine",
+  "MN",
+  "Admitted",
+  "Medicine|Quantity|Instructions|Prescription reference",
+);
+step(
+  7,
+  "Cleared",
+  "Authorize discharge exception",
+  "A",
+  "Cleared",
+  "Reason|Approval reference",
+);
+step(7, "Admitted", "Post occupancy", "M", "Admitted", "Review");
+step(7, "Cleared", "Finalize ward charges", "M", "Cleared", "Review");
 step(7, "Admitted", "Transfer", "M", "Admitted", "Bed|Reason");
 step(7, "Admitted", "Approve discharge", "D", "Cleared", "Summary");
 step(
@@ -327,6 +366,14 @@ step(11, "Acquired", "Sign report", "X", "Signed", "Findings|Impression|Flag");
 step(11, "Signed", "Release report", "X", "Released", "Review");
 for (const m of [10, 11])
   step(m, "Released", "Acknowledge report", "D", "Acknowledged", "Notes");
+step(
+  12,
+  "Correction requested",
+  "Correct prescription",
+  "D",
+  "Signed",
+  "Quantity|Instructions",
+);
 for (const status of ["Signed", "Partial"])
   step(12, status, "Dispense", "P", "Dispensed", "Batch|Units supplied");
 step(13, "", "Raise requisition", "S", "Requested", "Medicine|Quantity|Reason");
@@ -337,9 +384,16 @@ step(
   "Issue purchase order",
   "S",
   "Ordered",
-  "Vendor|Unit cost",
+  "Vendor|Unit cost|Expected delivery",
 );
-step(13, "Ordered", "Receive stock", "S", "Received", "Batch|Expiry|GRN");
+step(
+  13,
+  "Ordered",
+  "Receive stock",
+  "S",
+  "Received",
+  "Batch|Expiry|GRN|Received units|Supplier invoice|Delivery check",
+);
 step(14, "Unbilled", "Apply deposit", "B", "Unbilled", "Deposit|Method");
 step(14, "Unbilled", "Generate invoice", "B", "Invoiced");
 for (const s of ["Invoiced", "Part paid"])
@@ -475,7 +529,7 @@ step(
   "Registered",
   "Identifier type|Last four digits|City|State|PIN code|Language",
 );
-step(4, "In queue", "Call patient", "RN", "In queue", "Priority");
+step(4, "In queue", "Call patient", "Q", "Ready");
 step(
   6,
   "Triaged",
@@ -675,6 +729,7 @@ step(
 );
 
 for (const a of actions) {
+  if (a.label === "Book appointment") a.by = "QR";
   if (a.module === 3 && a.label === "Register patient") a.by = "RAQC";
   if (
     [3, 4].includes(a.module) &&

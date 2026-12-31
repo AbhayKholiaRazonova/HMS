@@ -1,4 +1,4 @@
-import seed from "./dashboardData.json" with { type: "json" };
+import seed from "./startup.js";
 import { definitions } from "../config/roles.js";
 export const brand = "Hospital Management System",
   password = "Demo@123",
@@ -65,4 +65,14 @@ for (const a of seed.operations.assistants)
     departments: [a.department],
     facilities: [a.facility],
   });
+users.push({
+  ...users[7],
+  id: "HM8701",
+  name: "Nisha Verma",
+  email: "labassistant@hms.demo",
+  mobile: "9000087001",
+  designation: "Lab Assistant",
+  roles: ["LAB_ASSISTANT"],
+  assigned: [],
+});
 export const statuses = ["Active", "Suspended", "Deactivated"];

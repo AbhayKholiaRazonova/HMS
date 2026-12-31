@@ -1,0 +1,434 @@
+[
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0001",
+    "patient": "UH-2041",
+    "date": "2026-12-18",
+    "concern": "Palpitations under evaluation",
+    "test": "ECG",
+    "status": "Rhythm monitoring in progress",
+    "medicine": "No medicine recorded",
+    "progress": "Awaiting review",
+    "note": "Resting comfortably after intermittent palpitations.",
+    "values": [
+      "112/72/91/98",
+      "110/70/86/99",
+      "111/70/88/98",
+      "109/69/84/99"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0002",
+    "patient": "UH-2042",
+    "date": "2026-12-18",
+    "concern": "Fever and fatigue",
+    "test": "Complete blood count",
+    "status": "Report released",
+    "medicine": "Paracetamol",
+    "progress": "Improving",
+    "note": "Less fatigue reported. Taking fluids comfortably.",
+    "values": [
+      "118/74/105/97",
+      "116/72/99/97",
+      "117/72/96/98",
+      "118/74/90/98"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0003",
+    "patient": "UH-2043",
+    "date": "2026-12-18",
+    "concern": "Abdominal surgery recovery",
+    "test": "Complete blood count",
+    "status": "Report released",
+    "medicine": "Paracetamol",
+    "progress": "Improving",
+    "note": "Less discomfort during assisted walking.",
+    "values": [
+      "130/81/98/96",
+      "128/79/94/97",
+      "124/78/92/97",
+      "124/78/86/98"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0004",
+    "patient": "UH-2044",
+    "date": "2026-12-18",
+    "concern": "Acute respiratory distress",
+    "test": "Chest X-ray",
+    "status": "Report released",
+    "medicine": "Salbutamol",
+    "progress": "Under observation",
+    "note": "Breathlessness persists. ICU monitoring continues.",
+    "values": [
+      "142/88/116/91",
+      "140/85/110/93",
+      "139/86/112/92",
+      "138/84/108/94"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0005",
+    "patient": "UH-2045",
+    "date": "2026-12-18",
+    "concern": "Irregular heartbeat",
+    "test": "ECG",
+    "status": "Report released",
+    "medicine": "Metoprolol",
+    "progress": "Under observation",
+    "note": "Occasional palpitations reported at rest.",
+    "values": [
+      "145/82/104/97",
+      "143/84/92/97",
+      "144/82/104/96",
+      "142/81/96/97"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0006",
+    "patient": "UH-2046",
+    "date": "2026-12-18",
+    "concern": "Vomiting and dehydration",
+    "test": "Serum electrolytes",
+    "status": "Awaiting report",
+    "medicine": "Oral rehydration salts",
+    "progress": "Improving",
+    "note": "Tolerating oral fluids since the previous check.",
+    "values": [
+      "106/67/109/98",
+      "108/68/102/98",
+      "108/67/101/99",
+      "109/68/96/99"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0007",
+    "patient": "UH-2047",
+    "date": "2026-12-18",
+    "concern": "Postoperative wound review",
+    "test": "Wound examination",
+    "status": "Review completed",
+    "medicine": "Paracetamol",
+    "progress": "Stable",
+    "note": "Dressing intact. Pain unchanged at rest.",
+    "values": [
+      "119/74/83/99",
+      "120/75/85/98",
+      "118/75/82/99",
+      "119/74/84/99"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0008",
+    "patient": "UH-2048",
+    "date": "2026-12-18",
+    "concern": "Severe wheezing",
+    "test": "Chest X-ray",
+    "status": "Awaiting report",
+    "medicine": "Salbutamol",
+    "progress": "Under observation",
+    "note": "Still short of breath with movement.",
+    "values": [
+      "132/82/114/92",
+      "130/81/110/93",
+      "131/80/113/93",
+      "129/81/107/94"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0009",
+    "patient": "UH-2049",
+    "date": "2026-12-18",
+    "concern": "Elevated blood pressure",
+    "test": "ECG",
+    "status": "Report released",
+    "medicine": "Amlodipine",
+    "progress": "Improving",
+    "note": "Headache less intense at the latest check.",
+    "values": [
+      "162/94/91/98",
+      "158/92/90/98",
+      "152/90/86/98",
+      "148/88/87/98"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0010",
+    "patient": "UH-2050",
+    "date": "2026-12-18",
+    "concern": "Fluid depletion",
+    "test": "Kidney function panel",
+    "status": "Awaiting report",
+    "medicine": "Sodium chloride infusion",
+    "progress": "Stable",
+    "note": "No further vomiting. Fluid balance under review.",
+    "values": [
+      "107/68/89/96",
+      "108/69/90/97",
+      "106/68/92/96",
+      "108/70/90/97"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0011",
+    "patient": "UH-2051",
+    "date": "2026-12-18",
+    "concern": "Abdominal pain under review",
+    "test": "Abdominal ultrasound",
+    "status": "Awaiting report",
+    "medicine": "Paracetamol",
+    "progress": "Awaiting review",
+    "note": "Intermittent discomfort persists.",
+    "values": [
+      "108/68/96/98",
+      "107/67/94/99",
+      "109/69/96/99",
+      "108/68/98/98"
+    ]
+  },
+  {
+    "facility": "Meridian Hospital · Bengaluru",
+    "admission": "ADMISSIONS-0012",
+    "patient": "UH-2052",
+    "date": "2026-12-18",
+    "concern": "Acute breathing difficulty",
+    "test": "Chest X-ray",
+    "status": "Report released",
+    "medicine": "Salbutamol",
+    "progress": "Under observation",
+    "note": "Oxygen readings fluctuate. ICU monitoring continues.",
+    "values": [
+      "125/76/112/94",
+      "124/78/115/92",
+      "127/79/113/93",
+      "126/77/116/92"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0200",
+    "patient": "UH-3041",
+    "date": "2026-12-18",
+    "concern": "Palpitations",
+    "test": "ECG",
+    "status": "Awaiting report",
+    "medicine": "No medicine recorded",
+    "progress": "Stable",
+    "note": "No new symptoms at rest.",
+    "values": [
+      "111/71/93/99",
+      "110/70/92/98",
+      "112/72/95/99",
+      "111/72/93/99"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0201",
+    "patient": "UH-3042",
+    "date": "2026-12-18",
+    "concern": "Fever and body aches",
+    "test": "Complete blood count",
+    "status": "Report released",
+    "medicine": "Paracetamol",
+    "progress": "Improving",
+    "note": "Body aches have reduced since admission.",
+    "values": [
+      "120/76/103/98",
+      "119/74/97/97",
+      "120/75/94/98",
+      "119/76/89/99"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0202",
+    "patient": "UH-3043",
+    "date": "2026-12-18",
+    "concern": "Postoperative observation",
+    "test": "Wound examination",
+    "status": "Review completed",
+    "medicine": "Paracetamol",
+    "progress": "Stable",
+    "note": "Dressing dry. Resting comfortably.",
+    "values": [
+      "127/80/85/98",
+      "126/80/84/98",
+      "125/79/86/97",
+      "127/81/84/98"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0203",
+    "patient": "UH-3044",
+    "date": "2026-12-18",
+    "concern": "Rapid heartbeat",
+    "test": "ECG",
+    "status": "Report released",
+    "medicine": "Metoprolol",
+    "progress": "Under observation",
+    "note": "Palpitations have not fully resolved.",
+    "values": [
+      "140/84/108/97",
+      "138/83/99/98",
+      "136/84/102/97",
+      "137/83/98/97"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0204",
+    "patient": "UH-3045",
+    "date": "2026-12-18",
+    "concern": "Dehydration",
+    "test": "Serum electrolytes",
+    "status": "Report released",
+    "medicine": "Oral rehydration salts",
+    "progress": "Improving",
+    "note": "Dizziness reduced on sitting up.",
+    "values": [
+      "102/65/101/96",
+      "104/68/97/96",
+      "108/70/92/97",
+      "109/70/88/97"
+    ]
+  },
+  {
+    "facility": "Lakeside Centre · Mysuru",
+    "admission": "ADMISSIONS-0205",
+    "patient": "UH-3046",
+    "date": "2026-12-18",
+    "concern": "Abdominal tenderness",
+    "test": "Abdominal ultrasound",
+    "status": "Awaiting report",
+    "medicine": "No medicine recorded",
+    "progress": "Awaiting review",
+    "note": "Surgical assessment pending.",
+    "values": [
+      "105/64/98/99",
+      "107/66/96/99",
+      "106/65/99/98",
+      "108/66/98/99"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0399",
+    "patient": "UH-4041",
+    "date": "2026-12-18",
+    "concern": "Chest discomfort under evaluation",
+    "test": "ECG",
+    "status": "Awaiting report",
+    "medicine": "No medicine recorded",
+    "progress": "Awaiting review",
+    "note": "Reports occasional discomfort with movement.",
+    "values": [
+      "113/71/92/99",
+      "112/70/95/98",
+      "113/71/91/99",
+      "112/72/93/98"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0400",
+    "patient": "UH-4042",
+    "date": "2026-12-18",
+    "concern": "Nausea and reduced intake",
+    "test": "Serum electrolytes",
+    "status": "Report released",
+    "medicine": "Oral rehydration salts",
+    "progress": "Improving",
+    "note": "Oral intake improved on review.",
+    "values": [
+      "112/70/104/98",
+      "113/71/98/99",
+      "114/73/93/99",
+      "114/72/90/99"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0401",
+    "patient": "UH-4043",
+    "date": "2026-12-18",
+    "concern": "Elevated blood pressure",
+    "test": "ECG",
+    "status": "Report released",
+    "medicine": "Amlodipine",
+    "progress": "Stable",
+    "note": "No new symptoms reported.",
+    "values": [
+      "149/91/84/98",
+      "148/90/87/97",
+      "150/92/85/98",
+      "149/90/84/98"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0402",
+    "patient": "UH-4044",
+    "date": "2026-12-18",
+    "concern": "Persistent fever",
+    "test": "Complete blood count",
+    "status": "Awaiting report",
+    "medicine": "Paracetamol",
+    "progress": "Under observation",
+    "note": "Fatigue continues between checks.",
+    "values": [
+      "128/78/99/97",
+      "126/77/101/97",
+      "127/79/103/96",
+      "129/80/102/97"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0403",
+    "patient": "UH-4045",
+    "date": "2026-12-18",
+    "concern": "Exertional palpitations",
+    "test": "ECG",
+    "status": "Report released",
+    "medicine": "Metoprolol",
+    "progress": "Improving",
+    "note": "Fewer episodes reported at rest.",
+    "values": [
+      "141/84/101/97",
+      "140/83/94/97",
+      "138/82/90/98",
+      "137/82/86/98"
+    ]
+  },
+  {
+    "facility": "East Clinic · Bengaluru",
+    "admission": "ADMISSIONS-0404",
+    "patient": "UH-4046",
+    "date": "2026-12-18",
+    "concern": "Fever and poor appetite",
+    "test": "Complete blood count",
+    "status": "Report released",
+    "medicine": "Paracetamol",
+    "progress": "Stable",
+    "note": "Taking small amounts of fluid.",
+    "values": [
+      "109/68/99/98",
+      "108/68/97/99",
+      "110/69/98/99",
+      "109/67/97/98"
+    ]
+  }
+]

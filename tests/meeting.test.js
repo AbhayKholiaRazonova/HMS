@@ -180,12 +180,12 @@ test("Patient cards use active triage and appointments without disclosing UHIDs"
   assert.equal(first.urgency, "Critical");
   assert.equal(first.appointmentDoctor, "Dr Arjun Menon");
   assert.equal(second.urgency, "High");
-  assert.equal(third.urgency, "Not triaged");
+  assert.equal(third.urgency, undefined);
   assert.notEqual(cancelled.appointmentDate, cancelled.date);
   assert.ok(rows.patients.every((r) => !r.patient));
 });
 
-test("Only assigned PAs may reserve and book appointments", () => {
+test("Front Desk and assigned PAs can book, unrelated roles cannot", () => {
   const s = initial(db, facility);
   const data = {
     Provider: s.providers[0],
@@ -195,7 +195,13 @@ test("Only assigned PAs may reserve and book appointments", () => {
     Complaint: "Review",
     Duration: "Day",
   };
-  for (const i of [0, 1, 3, 4]) {
+  const held = command(s, actor(3), 4, "Hold slot", data);
+  const booked = transition(held, actor(3), 4, null, "Book appointment", data);
+  assert.equal(
+    booked.rows.find((x) => x.id === booked.events[0].id).data.Channel,
+    "Front Desk",
+  );
+  for (const i of [0, 1, 4]) {
     assert.throws(() => command(s, actor(i), 4, "Hold slot", data));
     assert.throws(() =>
       transition(s, actor(i), 4, null, "Book appointment", data),

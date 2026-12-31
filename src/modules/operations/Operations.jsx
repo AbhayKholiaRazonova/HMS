@@ -1,3 +1,9 @@
+import { clearance } from "../billing/treatment";
+import { records } from "../billing/service";
+import { read as labState } from "../laboratory/store";
+import Supplies from "../Supplies.jsx";
+import { ExternalForm, ExternalReports } from "./ExternalReports";
+import { labAccess } from "../laboratory/access";
 import { arrival } from "./patientIndex";
 import BedAvailability from "./BedAvailability";
 import ReminderConsent from "./ReminderConsent";
@@ -6,7 +12,7 @@ import BookingOverview, { BookingExport } from "./BookingOverview";
 import { Timeline, Receipts } from "./Timeline";
 import { Automation, Calendar, Safety, Documents, Statements } from "./Tools";
 import { PatientContextHeader } from "./Context";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { Link, Navigate, useParams, useOutletContext } from "react-router-dom";
@@ -33,7 +39,15 @@ import {
 import { CardCollection } from "@/components/RecordCards";
 import { dataset } from "../dashboard/services/dashboardService";
 import { modulesFor, allowed, names, actions, match, mapping } from "./flows";
-import { visible, choices, numeric, cash, money } from "./engine";
+import {
+  canMarkNoShow,
+  visible,
+  choices,
+  numeric,
+  cash,
+  money,
+} from "./engine";
+import { can, pharmacy } from "../billing/access";
 import { readState, save, inbox } from "./service";
 import Insights from "./Insights";
 const path = (m) => "/work/" + m;
@@ -43,7 +57,7 @@ const pairs = (data) =>
   Object.entries(data).map(([k, v]) => [k, display(k, v)]);
 function Details({ data }) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
+    <dl className="detail-facts grid gap-4 sm:grid-cols-2">
       {pairs(data).map(([k, v]) => (
         <div
           key={k}
@@ -78,6 +92,232 @@ function Entry({ a, s, user, row, submit, close }) {
       r.status !== "Cancelled" &&
       r.id !== row?.id,
   );
+  const inline =
+    user.roles.includes("DOCTOR") && [4, 5, 6, 7, 9].includes(row?.module);
+  const simple =
+    inline &&
+    [
+      "Start consultation",
+      "Document assessment",
+      "Complete hospital visit",
+    ].includes(a.label);
+  const content = (
+    <>
+      {" "}
+      {registering && (
+        <p className="text-sm text-muted-foreground">
+          Patient number (UHID) is generated automatically after confirmation.
+        </p>
+      )}
+      <form
+        className="grid gap-4"
+        onSubmit={handleSubmit((values) => {
+          if (!review && !simple) {
+            if (registering && !selection.department) {
+              setError("Select a department");
+              return;
+            }
+            setError("");
+            confirm(
+              registering
+                ? {
+                    Department: selection.department,
+                    ...(selection.doctor
+                      ? { "Preferred doctor": selection.doctor }
+                      : {}),
+                    ...values,
+                  }
+                : values,
+            );
+            return;
+          }
+          try {
+            submit(review || values);
+          } catch (e) {
+            setError(
+              e.name === "ZodError"
+                ? "Complete all fields using 1–500 characters."
+                : e.message,
+            );
+            confirm(null);
+          }
+        })}
+      >
+        {review ? (
+          <>
+            <p>Review before confirming. This action will be logged.</p>
+            <Details data={review} />
+          </>
+        ) : (
+          <>
+            {" "}
+            {registering && (
+              <RegistrationDoctors
+                s={s}
+                user={user}
+                selection={selection}
+                onChange={(v) => {
+                  choose(v);
+                  setError("");
+                }}
+              />
+            )}
+            <div
+              className={
+                registering ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"
+              }
+            >
+              {registering && (
+                <Controller
+                  name="Reason for visit"
+                  control={control}
+                  defaultValue=""
+                  render={({ field }) => (
+                    <Field
+                      {...field}
+                      label="Reason for visit / symptoms"
+                      maxLength={500}
+                    />
+                  )}
+                />
+              )}
+              {a.fields.map((k) => (
+                <Controller
+                  key={k}
+                  name={k}
+                  control={control}
+                  defaultValue={a.prefill?.[k] ?? (k === "Date" ? s.day : "")}
+                  rules={{ required: true }}
+                  render={({ field, fieldState }) => (
+                    <div
+                      className={
+                        k === "Appointment reminders"
+                          ? "grid gap-1.5 sm:col-span-2"
+                          : "grid gap-1.5"
+                      }
+                    >
+                      {k === "Appointment reminders" ? (
+                        <ReminderConsent
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
+                      ) : k === "Safety checks" ? (
+                        <Safety
+                          items={s.settings.checks[a.label]}
+                          field={field}
+                        />
+                      ) : opts[k] ? (
+                        <>
+                          <p className="text-sm font-medium">{k}</p>
+                          <Pick
+                            label={"Select " + k}
+                            value={field.value}
+                            onChange={field.onChange}
+                            options={opts[k]}
+                          />
+                          {!opts[k].length && (
+                            <small>
+                              No eligible {k.toLowerCase()} available.
+                            </small>
+                          )}
+                        </>
+                      ) : (
+                        <Field
+                          {...field}
+                          required
+                          placeholder={
+                            k === "Vitals"
+                              ? "Systolic / diastolic / pulse / SpO₂"
+                              : inline
+                                ? {
+                                    History:
+                                      "Reason for visit and relevant history",
+                                    Examination: "Record examination findings",
+                                    Diagnosis: "Enter your assessment",
+                                    Plan: "Treatment and next steps",
+                                    Summary: "Summarise this consultation",
+                                    "Follow up":
+                                      "When should the patient return?",
+                                    Reason: "Why is admission needed?",
+                                  }[k]
+                                : undefined
+                          }
+                          label={k}
+                          type={
+                            k === "Dose slot"
+                              ? "datetime-local"
+                              : numeric.includes(k)
+                                ? "number"
+                                : [
+                                      "Date",
+                                      "Expected delivery",
+                                      "Expiry",
+                                      "Follow-up date",
+                                    ].includes(k)
+                                  ? "date"
+                                  : k === "Time"
+                                    ? "time"
+                                    : k === "Mobile"
+                                      ? "tel"
+                                      : "text"
+                          }
+                        />
+                      )}
+                      {k === "Time" &&
+                        provider &&
+                        slots.map((x) => (
+                          <small key={x.id}>
+                            {x.module === 21 ? "Scheduled session" : "Booked"} ·{" "}
+                            {x.data.Time} {x.data["Department name"]}
+                          </small>
+                        ))}
+                      {fieldState.error && (
+                        <small className="text-destructive">Required</small>
+                      )}
+                    </div>
+                  )}
+                />
+              ))}
+            </div>
+          </>
+        )}
+        {error && (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="filters">
+          <Button
+            disabled={registering && !selection.department}
+            key={review ? "confirm" : "review"}
+            type="submit"
+          >
+            {review
+              ? "Confirm"
+              : simple
+                ? a.label === "Document assessment"
+                  ? "Save assessment"
+                  : a.label
+                : "Review"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => (review ? confirm(null) : close())}
+          >
+            {review ? "Back" : "Cancel"}
+          </Button>
+        </div>
+      </form>
+    </>
+  );
+  if (inline)
+    return (
+      <Panel>
+        <h2 className="mb-4 text-xl font-semibold">{doctorLabel(a.label)}</h2>
+        {content}
+      </Panel>
+    );
   return (
     <Dialog open onOpenChange={(v) => !v && close()}>
       <DialogContent
@@ -91,196 +331,62 @@ function Entry({ a, s, user, row, submit, close }) {
         <DialogDescription>
           {row?.patient || s.facility} · Synthetic data only
         </DialogDescription>
-        {registering && (
-          <p className="text-sm text-muted-foreground">
-            Patient number (UHID) is generated automatically after confirmation.
-          </p>
-        )}
-        <form
-          className="grid gap-4"
-          onSubmit={handleSubmit((values) => {
-            if (!review) {
-              if (registering && !selection.department) {
-                setError("Select a department");
-                return;
-              }
-              setError("");
-              confirm(
-                registering
-                  ? {
-                      Department: selection.department,
-                      ...(selection.doctor
-                        ? { "Preferred doctor": selection.doctor }
-                        : {}),
-                      ...values,
-                    }
-                  : values,
-              );
-              return;
-            }
-            try {
-              submit(review);
-            } catch (e) {
-              setError(
-                e.name === "ZodError"
-                  ? "Complete all fields using 1–500 characters."
-                  : e.message,
-              );
-              confirm(null);
-            }
-          })}
-        >
-          {review ? (
-            <>
-              <p>Review before confirming. This action will be logged.</p>
-              <Details data={review} />
-            </>
-          ) : (
-            <>
-              {" "}
-              {registering && (
-                <RegistrationDoctors
-                  s={s}
-                  user={user}
-                  selection={selection}
-                  onChange={(v) => {
-                    choose(v);
-                    setError("");
-                  }}
-                />
-              )}
-              <div
-                className={
-                  registering ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"
-                }
-              >
-                {registering && (
-                  <Controller
-                    name="Reason for visit"
-                    control={control}
-                    defaultValue=""
-                    render={({ field }) => (
-                      <Field
-                        {...field}
-                        label="Reason for visit / symptoms"
-                        maxLength={500}
-                      />
-                    )}
-                  />
-                )}
-                {a.fields.map((k) => (
-                  <Controller
-                    key={k}
-                    name={k}
-                    control={control}
-                    defaultValue={a.prefill?.[k] ?? (k === "Date" ? s.day : "")}
-                    rules={{ required: true }}
-                    render={({ field, fieldState }) => (
-                      <div
-                        className={
-                          k === "Appointment reminders"
-                            ? "grid gap-1.5 sm:col-span-2"
-                            : "grid gap-1.5"
-                        }
-                      >
-                        {k === "Appointment reminders" ? (
-                          <ReminderConsent
-                            value={field.value}
-                            onChange={field.onChange}
-                          />
-                        ) : k === "Safety checks" ? (
-                          <Safety
-                            items={s.settings.checks[a.label]}
-                            field={field}
-                          />
-                        ) : opts[k] ? (
-                          <>
-                            <p className="text-sm font-medium">{k}</p>
-                            <Pick
-                              label={"Select " + k}
-                              value={field.value}
-                              onChange={field.onChange}
-                              options={opts[k]}
-                            />
-                            {!opts[k].length && (
-                              <small>
-                                No eligible {k.toLowerCase()} available.
-                              </small>
-                            )}
-                          </>
-                        ) : (
-                          <Field
-                            {...field}
-                            required
-                            placeholder={
-                              k === "Vitals"
-                                ? "Systolic / diastolic / pulse / SpO₂"
-                                : undefined
-                            }
-                            label={k}
-                            type={
-                              k === "Dose slot"
-                                ? "datetime-local"
-                                : numeric.includes(k)
-                                  ? "number"
-                                  : [
-                                        "Date",
-                                        "Expiry",
-                                        "Follow-up date",
-                                      ].includes(k)
-                                    ? "date"
-                                    : k === "Time"
-                                      ? "time"
-                                      : k === "Mobile"
-                                        ? "tel"
-                                        : "text"
-                            }
-                          />
-                        )}
-                        {k === "Time" &&
-                          provider &&
-                          slots.map((x) => (
-                            <small key={x.id}>
-                              {x.module === 21 ? "Scheduled session" : "Booked"}{" "}
-                              · {x.data.Time} {x.data["Department name"]}
-                            </small>
-                          ))}
-                        {fieldState.error && (
-                          <small className="text-destructive">Required</small>
-                        )}
-                      </div>
-                    )}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-          {error && (
-            <p role="alert" className="text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="filters">
-            <Button
-              disabled={registering && !selection.department}
-              key={review ? "confirm" : "review"}
-              type="submit"
-            >
-              {review ? "Confirm" : "Review"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => (review ? confirm(null) : close())}
-            >
-              {review ? "Back" : "Cancel"}
-            </Button>
-          </div>
-        </form>
+        {content}{" "}
       </DialogContent>
     </Dialog>
   );
 }
+function ExistingPatient({ rows, close }) {
+  const [query, search] = useState("");
+  const matches = rows.filter(
+    (r) =>
+      r.status === "Registered" &&
+      [r.id, r.data["Full name"], r.data.Mobile]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  return (
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent>
+        <DialogTitle>Existing Patient</DialogTitle>
+        <DialogDescription>
+          Select a registered patient to book an appointment with their existing
+          UHID.
+        </DialogDescription>
+        <SearchInput
+          value={query}
+          onChange={search}
+          placeholder="Search name, UHID or phone"
+        />
+        <div className="grid max-h-[50vh] overflow-y-auto divide-y">
+          {matches.map((r) => (
+            <Link
+              key={r.id}
+              className="flex items-center justify-between gap-3 p-3 hover:bg-muted"
+              to={"/booking?patient=" + encodeURIComponent(r.id)}
+            >
+              <span>
+                <strong>{r.data["Full name"]}</strong>
+                <br />
+                <small>
+                  {r.id} · {r.data.Mobile}
+                </small>
+              </span>
+              <span className="text-sm font-medium text-primary">
+                Book appointment →
+              </span>
+            </Link>
+          ))}
+          {!matches.length && (
+            <p role="status">No matching registered patient.</p>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function Operations({ item }) {
   const { user } = useAuth(),
     { module } = useParams(),
@@ -301,6 +407,17 @@ export default function Operations({ item }) {
       .then(setDb)
       .catch(() => setFail(true));
   }, []);
+  if (m === 14)
+    return (
+      <Navigate
+        replace
+        to={
+          can(user, "view")
+            ? "/accounts" + (record ? "?id=" + encodeURIComponent(record) : "")
+            : "/403"
+        }
+      />
+    );
   if (module && !allowed(user, m)) return <Navigate to="/403" replace />;
   if (fail) return <Panel>Unable to load records. Refresh to retry.</Panel>;
   if (!db) return <Panel>Loading workspace…</Panel>;
@@ -311,7 +428,49 @@ export default function Operations({ item }) {
     />
   );
 }
+function BookingActions({ booking, day, user, open }) {
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (booking.data.Date !== day || canMarkNoShow(booking, day)) return;
+    const timer = setInterval(() => refresh((n) => n + 1), 15000);
+    return () => clearInterval(timer);
+  }, [booking, day]);
+  return (
+    <div className="relative z-10 flex flex-wrap gap-2">
+      {actions
+        .filter(
+          (a) => a.module === 4 && a.from === "Booked" && match(user, a.by),
+        )
+        .map((a) => {
+          const early =
+            a.label === "Mark no-show" && !canMarkNoShow(booking, day);
+          return (
+            <Button
+              key={a.label}
+              size="sm"
+              variant={a.label === "Check in" ? "default" : "outline"}
+              disabled={early}
+              title={early ? "Available after the appointment time" : undefined}
+              onClick={() => open(a)}
+            >
+              {a.label === "Mark no-show" ? "Mark as No-show" : a.label}
+            </Button>
+          );
+        })}
+    </div>
+  );
+}
+function doctorLabel(label) {
+  return (
+    {
+      "Document assessment": "Add examination & diagnosis",
+      "Sign encounter": "Finish consultation",
+    }[label] || label
+  );
+}
 function Board({ db, m, user, list, dependent, record }) {
+  const navigate = useNavigate();
+  const clinical = user.roles.includes("DOCTOR") && [4, 5, 6, 7, 9].includes(m);
   const [query] = useSearchParams();
   const view = query.get("view");
   const [criteria, setCriteria] = useState({});
@@ -325,6 +484,7 @@ function Board({ db, m, user, list, dependent, record }) {
     [action, start] = useState(null),
     [reset, ask] = useState(false);
   const [notice, notify] = useState("");
+  const [lookup, setLookup] = useState(m === 3 && view === "existing");
   const reload = () => {
     set(load());
     select(null);
@@ -403,6 +563,15 @@ function Board({ db, m, user, list, dependent, record }) {
               ? r.data.Type === "Follow-up"
               : true)),
   );
+  const pending =
+    m === 4
+      ? rows
+          .filter(
+            (r) =>
+              r.data.Date === s.day && r.data.Time && r.status === "Booked",
+          )
+          .sort((a, b) => a.data.Time.localeCompare(b.data.Time))
+      : [];
   const scheduled =
     m === 4 && query.get("doctor")
       ? rows.filter(
@@ -415,6 +584,7 @@ function Board({ db, m, user, list, dependent, record }) {
     (r) => arrival(r.status) === "Arrived",
   ).length;
   const row = rows.find((r) => r.id === id);
+  const phoneFor = (r) => s.rows.find((x) => x.id === r.patient)?.data.Mobile;
   const patientName = (r) =>
     s.rows.find((x) => x.id === r.patient)?.data["Full name"];
   const title = (r) =>
@@ -470,9 +640,17 @@ function Board({ db, m, user, list, dependent, record }) {
         ),
       ),
     );
+  const linked =
+    clinical &&
+    m === 4 &&
+    row &&
+    s.rows.find((v) => v.module === 5 && v.parent === row.id);
   const available = actions.filter(
     (a) =>
       ![19, 20].includes(m) &&
+      !(m === 4 && a.label === "Book appointment") &&
+      !(row?.exception && a.label === "Authorize discharge exception") &&
+      !(row?.wardFinal && a.label === "Finalize ward charges") &&
       a.module === m &&
       a.from === (row?.status || "") &&
       match(user, a.by),
@@ -488,13 +666,13 @@ function Board({ db, m, user, list, dependent, record }) {
       return false;
     }
   }
-  function submit(values) {
+  function submit(values, label = action?.label) {
     const next = save(
       db,
       s,
       m,
       row?.id,
-      reset ? "Reset Demo Data" : action.label,
+      reset ? "Reset Demo Data" : label,
       values,
       dependent,
     );
@@ -504,6 +682,15 @@ function Board({ db, m, user, list, dependent, record }) {
     search("");
     filter("");
     const e = next.events[0];
+    if (action?.label === "Start consultation") {
+      const visit = next.rows.find(
+        (v) => v.module === 5 && v.parent === row.id,
+      );
+      if (visit) {
+        navigate("/work/5?record=" + visit.id);
+        return;
+      }
+    }
     if (e.module === m && !reset) select(e.id);
     notify(e.label + " · " + e.id + " · " + names[e.module]);
     toast.success(
@@ -512,6 +699,24 @@ function Board({ db, m, user, list, dependent, record }) {
         : "Saved",
     );
   }
+  if (clinical && row && action)
+    return (
+      <div className="stack">
+        <PageHeader
+          title={patientName(row) || row.patient}
+          subtitle={[row.patient, row.id, row.status].join(" · ")}
+        />
+        {action.label === "Add external report" ? (
+          <ExternalForm day={s.day} submit={submit} close={() => start(null)} />
+        ) : (
+          <Entry
+            {...{ s, user, row, submit }}
+            a={action}
+            close={() => start(null)}
+          />
+        )}
+      </div>
+    );
   return (
     <div className="stack">
       <div className="filters">
@@ -524,7 +729,13 @@ function Board({ db, m, user, list, dependent, record }) {
         </Button>
       </div>
       <PageHeader
-        title={row ? title(row) : names[m]}
+        title={
+          clinical && row
+            ? patientName(row) || row.patient
+            : row
+              ? title(row)
+              : names[m]
+        }
         subtitle={
           row
             ? m === 3
@@ -535,26 +746,90 @@ function Board({ db, m, user, list, dependent, record }) {
             : s.facility + " · " + s.day
         }
       >
+        {linked && (
+          <Button asChild>
+            <Link to={"/work/5?record=" + linked.id}>Open consultation</Link>
+          </Button>
+        )}
         {row && (
           <Button variant="outline" onClick={() => select(null)}>
             Back to list
           </Button>
         )}
-        {!row && m === 4 && match(user, "Q") && (
+        {!row && m === 4 && match(user, "QR") && (
           <Button asChild>
             <Link to="/booking">New booking</Link>
           </Button>
         )}
-        {available.map((a, i) => (
-          <Button
-            key={a.label}
-            variant={i ? "outline" : "default"}
-            onClick={() => start(a)}
-          >
-            {!row && <Plus />}
-            {a.label}
-          </Button>
-        ))}
+        {m === 4 && row?.status === "Booked" ? (
+          <BookingActions booking={row} day={s.day} user={user} open={start} />
+        ) : (
+          available
+            .filter(
+              () =>
+                !(m === 14 && row?.lines) &&
+                !(
+                  m === 12 &&
+                  pharmacy(user) &&
+                  !(row?.status === "Dispensed" && !row.sales)
+                ),
+            )
+            .map((a, i) =>
+              a.label === "Order laboratory test" ? (
+                <Button key={a.label} asChild>
+                  <Link
+                    to={"/laboratory?encounter=" + encodeURIComponent(row.id)}
+                  >
+                    {a.label}
+                  </Link>
+                </Button>
+              ) : (
+                <Button
+                  key={a.label}
+                  variant={
+                    clinical && row?.status === "Assessed"
+                      ? a.label === "Sign encounter"
+                        ? "default"
+                        : "outline"
+                      : i
+                        ? "outline"
+                        : "default"
+                  }
+                  onClick={() => {
+                    if (a.label !== "Call patient") return start(a);
+                    try {
+                      submit({}, a.label);
+                    } catch (error) {
+                      toast.error(error.message);
+                    }
+                  }}
+                >
+                  {!row && <Plus />}
+                  {clinical ? doctorLabel(a.label) : a.label}
+                </Button>
+              ),
+            )
+        )}
+        {!row && m === 3 && match(user, "QR") && allowed(user, 4) && (
+          <>
+            <Button variant="outline" onClick={() => setLookup(true)}>
+              Existing Patient
+            </Button>
+            {lookup && (
+              <ExistingPatient rows={rows} close={() => setLookup(false)} />
+            )}
+          </>
+        )}
+        {row?.patient &&
+          m === 7 &&
+          match(user, "D") &&
+          ["Admitted", "Cleared"].includes(row.status) && (
+            <Button asChild>
+              <Link to={"/laboratory?encounter=" + encodeURIComponent(row.id)}>
+                Order laboratory test
+              </Link>
+            </Button>
+          )}
         {row?.patient &&
           allowed(user, 3) &&
           visible(s, user, 3).some((x) => x.id === row.patient) && (
@@ -562,7 +837,76 @@ function Board({ db, m, user, list, dependent, record }) {
               <Link to={"/patients/" + row.patient}>Patient details</Link>
             </Button>
           )}
+        {can(user, "view") && [3, 4, 5, 6, 7, 9, 12, 14, 16].includes(m) && (
+          <Button asChild>
+            <Link
+              to={
+                m === 14 && row
+                  ? "/accounts?id=" + row.id
+                  : "/accounts" +
+                    (row?.patient ? "?patient=" + row.patient : "")
+              }
+            >
+              Central billing
+            </Link>
+          </Button>
+        )}
+        {m === 12 && pharmacy(user) && (
+          <Button asChild>
+            <Link to={"/dispensary" + (row ? "?id=" + row.id : "")}>
+              Manage dispensing
+            </Link>
+          </Button>
+        )}
       </PageHeader>
+      {clinical && row && [4, 5].includes(m) && (
+        <p className="rounded-xl border bg-muted/50 px-4 py-3 text-sm">
+          <strong>{row.status}</strong>
+          {" · "}
+          {linked
+            ? "Open consultation to view the clinical record."
+            : {
+                Booked: "Waiting for Front Desk check-in.",
+                "Checked in": "Waiting for payment or Front Desk confirmation.",
+                "In queue": "Start consultation when the patient arrives.",
+                Ready: "Start consultation and enter the patient’s history.",
+                Consulting: "Record examination findings, diagnosis and plan.",
+                Assessed:
+                  "Order tests, prescribe or request admission if needed. Then finish consultation.",
+                Signed: "Consultation complete.",
+              }[row.status] || "No clinical action required."}
+        </p>
+      )}
+      {clinical && m === 5 && row?.externalReports?.length > 0 && (
+        <ExternalReports reports={row.externalReports} />
+      )}
+      {!clinical && [4, 5, 6, 7, 8, 9, 11, 13].includes(m) && (
+        <Supplies
+          key={m}
+          user={user}
+          area={
+            {
+              4: "OPD",
+              5: "OPD",
+              6: "Emergency",
+              7: "Ward",
+              8: "Ward",
+              9: "Surgery",
+              11: "Radiology",
+              13: "Stores",
+            }[m]
+          }
+        />
+      )}
+      {[10, 11, 14, 18].includes(m) && labAccess(user) && (
+        <div className="filters">
+          <Button asChild variant="outline">
+            <Link to="/laboratory">
+              {user.own ? "My lab reports" : "Open laboratory workflow"}
+            </Link>
+          </Button>
+        </div>
+      )}
       {scheduled && !row && (
         <Panel>
           <h2 className="text-lg font-semibold">
@@ -570,8 +914,56 @@ function Board({ db, m, user, list, dependent, record }) {
           </h2>
           <p>
             Scheduled {scheduled.length} · Arrived {arrived} · Not arrived{" "}
-            {scheduled.length - arrived}
+            {
+              scheduled.filter((r) => arrival(r.status) === "Not arrived")
+                .length
+            }
           </p>
+        </Panel>
+      )}
+      {m === 7 && row && ["Cleared", "Discharged"].includes(row.status) && (
+        <Panel>
+          <strong>
+            {
+              clearance(
+                s,
+                records({
+                  s: { ...s, receipts: s.receipts || [] },
+                  lab: labState(s.facility),
+                }),
+                row,
+              ).status
+            }
+          </strong>
+          <p>
+            Clinical approval is separate. Document any outstanding items in the
+            billing handoff.
+          </p>
+        </Panel>
+      )}
+      {m === 7 && row?.exception && (
+        <p>
+          Discharge exception · {row.exception.reference} ·{" "}
+          {row.exception.actor} · {row.exception.reason}
+        </p>
+      )}
+      {m === 13 && row && row.data.PO && (
+        <Panel>
+          <h3>
+            {row.data.PO} · {row.data.Vendor}
+          </h3>
+          <p>
+            Expected {row.data["Expected delivery"]} · Ordered{" "}
+            {row.data.Quantity} · Received {row.data.Received || 0} · Pending{" "}
+            {row.data.Pending}
+          </p>
+          {row.deliveries?.map((x) => (
+            <p key={x.grn}>
+              Purchase invoice {x.invoice} · {x.date} · {x.grn} · {x.batch} ×{" "}
+              {x.quantity} · ₹{x.amount / 100} · {x.verifiedBy}
+            </p>
+          ))}
+          <Button onClick={() => window.print()}>Print purchase records</Button>
         </Panel>
       )}
       {s.messages
@@ -596,6 +988,17 @@ function Board({ db, m, user, list, dependent, record }) {
           <Panel>
             <div className="filters">
               <StatusBadge>{row.status}</StatusBadge>
+              {m === 4 &&
+                row.status === "Booked" &&
+                match(user, "AR") &&
+                phoneFor(row) && (
+                  <a
+                    className="text-primary underline"
+                    href={"tel:" + phoneFor(row)}
+                  >
+                    Call {phoneFor(row)}
+                  </a>
+                )}
               {[10, 11, 14, 17, 18].includes(m) && (
                 <Button variant="outline" onClick={() => window.print()}>
                   <Printer />
@@ -603,8 +1006,23 @@ function Board({ db, m, user, list, dependent, record }) {
                 </Button>
               )}
             </div>
-            <h2 className="text-lg font-semibold">{names[m]} details</h2>
-            <Details data={row.data} />
+            <h2 className="text-lg font-semibold">
+              {clinical && m === 4 ? "Appointment" : names[m]} details
+            </h2>
+            <Details
+              data={
+                clinical
+                  ? Object.fromEntries(
+                      Object.entries(row.data).filter(
+                        ([key, value]) =>
+                          value != null &&
+                          value !== "undefined" &&
+                          !/payment|fee|receipt|billing/i.test(key),
+                      ),
+                    )
+                  : row.data
+              }
+            />
           </Panel>
           {(m === 15 || (m === 3 && match(user, "AR"))) && (
             <Documents {...{ s, user, row, execute }} />
@@ -623,7 +1041,33 @@ function Board({ db, m, user, list, dependent, record }) {
                 </Link>
               </Button>
             )}
-          {row.patient && m < 16 && <Timeline {...{ s, row, user }} />}
+          {clinical && (
+            <Supplies
+              key={m}
+              user={user}
+              area={
+                m === 9
+                  ? "Surgery"
+                  : m === 7
+                    ? "Ward"
+                    : m === 6
+                      ? "Emergency"
+                      : "OPD"
+              }
+            />
+          )}
+          {row.patient &&
+            m < 16 &&
+            (clinical ? (
+              <details>
+                <summary className="cursor-pointer font-medium">
+                  Related visits & records
+                </summary>
+                <Timeline {...{ s, row, user }} />
+              </details>
+            ) : (
+              <Timeline {...{ s, row, user }} />
+            ))}
           {row.module === 14 && <Receipts s={s} row={row} />}
           {row.history.length > 0 && (
             <Panel>
@@ -644,37 +1088,118 @@ function Board({ db, m, user, list, dependent, record }) {
         <>
           {m === 4 && (
             <>
-              <BookingOverview
-                {...{ s, user, rows }}
-                apply={(status, criteria) => {
-                  filter(status);
-                  search("");
-                  setCriteria(criteria);
-                  document
-                    .getElementById("appointment-list")
-                    ?.scrollIntoView({ block: "start" });
-                }}
-              />
-              <Calendar
-                move={(origin, prefill) => {
-                  select(origin.id);
-                  start({
-                    ...actions.find(
-                      (x) => x.module === 4 && x.label === "Reschedule",
-                    ),
-                    prefill,
-                  });
-                }}
-                {...{ s, user, rows, select, execute }}
-                book={(prefill) =>
-                  start({
-                    ...actions.find(
-                      (x) => x.module === 4 && x.label === "Book appointment",
-                    ),
-                    prefill,
-                  })
-                }
-              />
+              <details
+                className="rounded-xl border bg-card p-4"
+                open={!match(user, "R") || view === "schedule"}
+              >
+                <summary className="cursor-pointer font-medium">
+                  Booking overview & charts
+                </summary>
+                <BookingOverview
+                  {...{ s, user, rows }}
+                  apply={(status, criteria) => {
+                    filter(status);
+                    search("");
+                    setCriteria(criteria);
+                    document
+                      .getElementById("appointment-list")
+                      ?.scrollIntoView({ block: "start" });
+                  }}
+                />
+              </details>
+              {match(user, "AR") &&
+                !["upcoming", "schedule"].includes(view) && (
+                  <details
+                    className="rounded-xl border bg-card p-4"
+                    open={!match(user, "R")}
+                  >
+                    <summary className="cursor-pointer font-medium">
+                      Awaiting arrival ({pending.length})
+                    </summary>
+                    <Panel>
+                      <h2 className="text-lg font-semibold">
+                        Not Arrived ({pending.length})
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        Today / {s.day} / No-show is available after the
+                        appointment time.
+                      </p>
+                      {pending.length ? (
+                        <CardCollection
+                          rows={pending}
+                          render={(r) => {
+                            const phone = phoneFor(r);
+                            return {
+                              title: patientName(r) || r.patient,
+                              subtitle: r.patient,
+                              status: "Not Arrived",
+                              fields: [
+                                ["Appointment time", r.data.Time],
+                                ["Assigned doctor", r.data.Provider],
+                                [
+                                  "Phone",
+                                  phone ? (
+                                    <a
+                                      className="relative z-10 font-semibold text-primary underline"
+                                      href={"tel:" + phone}
+                                    >
+                                      Call {phone}
+                                    </a>
+                                  ) : (
+                                    "Not recorded"
+                                  ),
+                                ],
+                                ["Booking status", r.status],
+                              ],
+                              children: (
+                                <BookingActions
+                                  booking={r}
+                                  day={s.day}
+                                  user={user}
+                                  open={(a) => {
+                                    select(r.id);
+                                    start(a);
+                                  }}
+                                />
+                              ),
+                              onView: () => select(r.id),
+                            };
+                          }}
+                        />
+                      ) : (
+                        <p>No patients awaiting arrival.</p>
+                      )}
+                    </Panel>
+                  </details>
+                )}
+              <details
+                className="rounded-xl border bg-card p-4"
+                open={!match(user, "R") || view === "schedule"}
+              >
+                <summary className="cursor-pointer font-medium">
+                  Doctor calendar & available slots
+                </summary>
+                <Calendar
+                  move={(origin, prefill) => {
+                    select(origin.id);
+                    start({
+                      ...actions.find(
+                        (x) => x.module === 4 && x.label === "Reschedule",
+                      ),
+                      prefill,
+                    });
+                  }}
+                  {...{ s, user, rows, select, execute }}
+                  book={(prefill) =>
+                    start({
+                      ...actions.find(
+                        (x) => x.module === 4 && x.label === "Book appointment",
+                      ),
+                      prefill,
+                    })
+                  }
+                />
+              </details>
             </>
           )}
           {m === 20 && <Automation {...{ s, execute }} />}

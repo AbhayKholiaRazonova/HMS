@@ -23,7 +23,7 @@ import {
   StatusBadge,
 } from "@/components/common";
 import { RecordGrid, RecordCard } from "@/components/RecordCards";
-import seed from "@/mocks/dashboardData.json";
+import seed from "@/mocks/dashboardSeed.js";
 import {
   weeklyHours,
   sessionLabel,

@@ -1,3 +1,8 @@
+import {
+  post as postCharge,
+  free,
+  list as serviceList,
+} from "../billing/engine.js";
 import { activeBedRecord } from "./flows.js";
 import { doctorsFor } from "./providers.js";
 import dayjs from "dayjs";
@@ -101,6 +106,7 @@ export function visible(s, u, m, dependent) {
             [
               "Date",
               "Time",
+              "Payment",
               "Provider",
               "Token",
               "Test",
@@ -124,6 +130,13 @@ export function visible(s, u, m, dependent) {
   }
   const result = s.rows.filter((r) => {
     if (r.module !== m || (match(u, "Q") && !doctorsFor(s, u).length))
+      return false;
+    if (
+      m === 4 &&
+      match(u, "N") &&
+      !match(u, "ARCDQ") &&
+      ["In queue", "Ready"].includes(r.status)
+    )
       return false;
     if ([19, 20].includes(m)) return r.owner === u.id;
     if (
@@ -196,6 +209,25 @@ export const choices = (s, u, r = {}) => {
     .filter((x) => x.active)
     .map((x) => x.name);
   const opts = {
+    "Delivery check": ["Verified against PO"],
+    "Ward service": serviceList(s)
+      .filter(
+        (x) =>
+          x.active &&
+          [
+            "S10",
+            "S11",
+            "S12",
+            "S13",
+            "S17",
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5",
+          ].includes(x.code),
+      )
+      .map((x) => x.name),
     Channel: ["In-app", "SMS", "Email"],
     Preference: ["Opt in", "Opt out"],
     Implants: [
@@ -298,6 +330,7 @@ export const numeric = [
   "Quantity",
   "Units supplied",
   "Age",
+  "Received units",
   "Unit cost",
   "Amount",
   "Refund",
@@ -323,6 +356,15 @@ export const cash = [
   "Adjustments",
   "Deductions",
 ];
+export function canMarkNoShow(row, day, now = dayjs()) {
+  return (
+    row?.status === "Booked" &&
+    !!row.data.Time &&
+    row.data.Date + " " + row.data.Time + ":00" <
+      day + " " + now.format("HH:mm:ss")
+  );
+}
+
 export function transition(source, u, m, id, label, input = {}, dependent) {
   const s = structuredClone(source);
   const scoped = visible(s, u, m, dependent);
@@ -337,6 +379,19 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
       match(u, x.by),
   );
   assert(a);
+  if (label === "Mark no-show")
+    assert(
+      canMarkNoShow(old, s.day),
+      "Wait until the appointment time has passed",
+    );
+  if (
+    ["Issue token", "Call patient", "Start consultation"].includes(label) &&
+    old?.billingId
+  )
+    assert(
+      s.rows.some((b) => b.id === old.billingId && b.status === "Paid"),
+      "Settle appointment charges at Billing before OPD",
+    );
   const opts = choices(s, u, old || {});
   const values = {};
   for (const k of a.fields) {
@@ -438,6 +493,18 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
   const before = r.status;
   const previous = { ...d };
   Object.assign(d, values);
+  if (label === "Request surgery") {
+    const admission = rows.find(
+      (x) =>
+        x.module === 7 && x.patient === r.patient && x.status === "Admitted",
+    );
+    if (admission) r.visit = admission.id;
+    d.Surgeon = u.name;
+  }
+  if (label === "Request admission") {
+    d.admissionReason = values.Reason;
+    d.Provider = old.data.Provider || u.name;
+  }
   if (r.module === 4 && values.Provider) {
     const profile = doctorsFor(s, u).find((x) => x.name === values.Provider);
     assert(profile, "Doctor outside scope");
@@ -462,14 +529,14 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
     ["Book appointment", "Schedule follow-up", "Allocate slot"].includes(label)
   ) {
     assert(
-      match(u, "Q") &&
+      match(u, "QR") &&
         doctorsFor(s, u).some(
           (p) => p.name === d.Provider && p.status === "Active",
         ),
       "Active assigned PA required",
     );
-    d.Channel = "Doctor PA";
-    d["Booking source"] = "DOCTOR_PA";
+    d.Channel = match(u, "Q") ? "Doctor PA" : "Front Desk";
+    d["Booking source"] = match(u, "Q") ? "DOCTOR_PA" : "FRONT_DESK";
     d["Created by"] = u.id;
     d["Created role"] = u.roles.join(", ");
     d["Booked at"] = new Date().toISOString();
@@ -504,6 +571,46 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
   };
   const child = (mod, status, data) =>
     add(s, mod, status, r.patient, data, r.id);
+  if (label === "Add external report") {
+    assert(d.Provider === u.name, "Assigned doctor only");
+    const field = z.string().trim().min(1).max(160);
+    const report = z
+      .object({
+        kind: z.enum(["Lab test", "X-ray", "Other imaging"]),
+        source: field,
+        test: field,
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        findings: z.string().trim().max(4000),
+        image: z
+          .string()
+          .max(819240)
+          .regex(
+            /^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/)[A-Za-z0-9+/]*={0,2}$/,
+          )
+          .optional(),
+      })
+      .parse(input);
+    assert(
+      dayjs(report.date).format("YYYY-MM-DD") === report.date &&
+        report.date <= s.day,
+      "Check the report date",
+    );
+    assert(
+      report.findings || (report.kind !== "Lab test" && report.image),
+      "Enter results or attach an imaging report",
+    );
+    const reports = (r.externalReports ??= []);
+    assert(
+      !reports.some((x) =>
+        Object.keys({ ...report, image: report.image }).every(
+          (k) => x[k] === report[k],
+        ),
+      ),
+      "This report is already saved",
+    );
+    reports.unshift({ ...report, doctor: u.name, savedAt: event.time });
+    values["External report"] = report.test;
+  }
   const post = (debit, credit, amount, status = "Posted") => {
     assert(!s.closed, "Financial period closed");
     return child(16, status, {
@@ -518,6 +625,21 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
     });
   };
   function charge(item, amount) {
+    if (s.central && m !== 12) {
+      postCharge(
+        s,
+        u,
+        r,
+        {
+          Consultation: d.Type === "Follow-up" ? "S2" : "S1",
+          Surgery: "S14",
+          Lab: "S4",
+          Imaging: "S5",
+        }[item],
+        r.id + "/" + item,
+      );
+      return;
+    }
     let bill = rows.find(
       (x) =>
         x.module === 14 && x.patient === r.patient && x.status === "Unbilled",
@@ -747,6 +869,12 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
       "Slot already occupied",
     );
   }
+  if (label === "Request ward medicine")
+    child(12, "Signed", {
+      ...values,
+      Provider: d.Provider,
+      Department: d.Ward,
+    });
   if (label === "Admit") d.admittedOn = s.day + " " + event.time.slice(11, 16);
   if (label === "Complete discharge")
     d.dischargedOn = s.day + " " + event.time.slice(11, 16);
@@ -808,7 +936,10 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
         ),
         "Already admitted or reserved",
       );
-    if (["Transfer", "Complete discharge"].includes(label)) {
+    if (
+      !r.archivedOccupancy &&
+      ["Transfer", "Complete discharge"].includes(label)
+    ) {
       bed(previous.Bed).status = "Cleaning";
       bed(previous.Bed).housekeeping = "Pending cleaning";
       child(7, "Cleaning", { Bed: previous.Bed });
@@ -832,11 +963,16 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
         if (label === "Complete discharge") task.status = "Discharged";
       }
   }
+  if (label === "Correct prescription")
+    assert(
+      r.owner === u.id && +d.Quantity > (d.Supplied || 0),
+      "Only the prescribing doctor can correct the outstanding prescription",
+    );
   if (label === "Dispense") {
     const batch = settings.batches.find((b) => b.batch === d.Batch);
     const n = +d["Units supplied"];
     assert(
-      n <= batch.quantity && n <= +d.Quantity - (d.Supplied || 0),
+      n <= free(s, batch) && n <= +d.Quantity - (d.Supplied || 0),
       "Exceeds remaining prescription or stock",
     );
     batch.quantity -= n;
@@ -846,27 +982,63 @@ export function transition(source, u, m, id, label, input = {}, dependent) {
   }
   if (label === "Approve purchase")
     assert(r.owner !== u.id, "Independent approval required");
+  if (label === "Issue purchase order") {
+    assert(
+      /^\d{4}-\d{2}-\d{2}$/.test(d["Expected delivery"]) &&
+        d["Expected delivery"] >= s.day &&
+        Number.isFinite(Date.parse(d["Expected delivery"])),
+      "Use YYYY-MM-DD for expected delivery",
+    );
+    d.PO = "PO-" + r.id;
+    d.Ordered = s.day;
+    d.Pending = +d.Quantity;
+  }
   if (label === "Receive stock") {
+    const received = +d["Received units"];
+    assert(
+      received <= +(d.Pending ?? d.Quantity),
+      "Received units exceed pending quantity",
+    );
+    assert(
+      !rows.some((x) => x.deliveries?.some((y) => y.grn === d.GRN)),
+      "GRN already recorded",
+    );
+    d.Pending = +(d.Pending ?? d.Quantity) - received;
+    if (d.Pending) r.status = "Ordered";
+    (r.deliveries ??= []).push({
+      grn: d.GRN,
+      invoice: d["Supplier invoice"],
+      quantity: received,
+      batch: d.Batch,
+      date: s.day,
+      verifiedBy: u.name,
+      amount: received * d["Unit cost"] * 100,
+    });
+    d.Received = (d.Received || 0) + received;
     const b = settings.batches.find((x) => x.batch === d.Batch);
     if (b) {
       assert(
         b.expiry === d.Expiry && b.medicine === d.Medicine,
         "Batch mismatch",
       );
-      b.quantity += +d.Quantity;
+      b.quantity += received;
+      b.supplier = d.Vendor;
+      b.cost = +d["Unit cost"] * 100;
     } else
       settings.batches.push({
         medicine: d.Medicine,
         batch: d.Batch,
         expiry: d.Expiry,
-        quantity: +d.Quantity,
+        quantity: received,
+        supplier: d.Vendor,
+        cost: +d["Unit cost"] * 100,
         price: settings.batches.find((x) => x.medicine === d.Medicine).price,
         reorder: 5,
       });
     post(
       "Inventory",
       "Vendor payable",
-      d.Quantity * d["Unit cost"] * 100,
+      received * d["Unit cost"] * 100,
       "Payable",
     );
   }

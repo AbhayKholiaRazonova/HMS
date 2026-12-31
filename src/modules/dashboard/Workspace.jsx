@@ -1,6 +1,9 @@
 import { services } from "./clinicalServices";
 import Services from "./components/Services";
-import { useContext } from "react";
+import { useContext, lazy, Suspense } from "react";
+import { labAccess } from "../laboratory/access";
+const AccountSummary = lazy(() => import("../billing/Overview"));
+const LabShortcut = lazy(() => import("../laboratory/Shortcut"));
 import { createPortal } from "react-dom";
 import { PreviewSidebar } from "@/layouts/preview";
 import { BookingSummary } from "./components/BookingSummary";
@@ -196,6 +199,11 @@ function Board({
             <Button asChild variant="outline">
               <Link to="/work">Workspaces</Link>
             </Button>
+          )}
+          {!preview && !allowed && labAccess(user) && (
+            <Suspense fallback={null}>
+              <LabShortcut user={user} />
+            </Suspense>
           )}
           {!preview && <UserActions />}
           {revenue || service ? (
@@ -513,10 +521,22 @@ function Content({ model, open, def, section, tab, nav, user, change }) {
         </Popover>
       </div>
       {overview ? (
-        <Overview model={model} open={open} tab={tab} change={change} />
+        <Overview model={model} open={open} tab={tab} change={change}>
+          {labAccess(user) && (
+            <Suspense fallback={null}>
+              <LabShortcut user={user} card />
+              <AccountSummary user={user} />
+            </Suspense>
+          )}
+        </Overview>
       ) : (
         <>
           <KPIs model={model} open={open} />
+          {!preview && ["DOCTOR", "RECEPTIONIST"].includes(model.role) && (
+            <Suspense fallback={null}>
+              <AccountSummary user={user} />
+            </Suspense>
+          )}
           <ChartGroup>
             {model.role === "DOCTOR" && (
               <summary className="cursor-pointer py-3 text-sm font-medium">

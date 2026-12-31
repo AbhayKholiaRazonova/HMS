@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { activeBedRecord } from "./flows.js";
 export function arrival(status) {
   if (
@@ -53,12 +54,18 @@ export function patientIndex(db, s) {
         (r) =>
           r.module === 4 &&
           r.data.Time &&
-          !["Cancelled", "No-show"].includes(r.status),
+          ![
+            "Cancelled",
+            "No-show",
+            "Waiting",
+            "Waitlisted",
+            "Follow-up requested",
+          ].includes(r.status),
       )
       .sort((a, b) =>
         (a.data.Date + a.data.Time).localeCompare(b.data.Date + b.data.Time),
       );
-    const visit = bookings.find(
+    const nextBooking = bookings.find(
       (r) => r.data.Date >= s.day && r.status !== "Completed",
     );
     const stays = list.filter(
@@ -68,66 +75,116 @@ export function patientIndex(db, s) {
     );
     const current = stays.find((r) => r.status !== "Discharged") || stays[0];
     const seed = admissions.get(id);
-    const bed = current
-      ? s.beds.find(
-          (b) => b.id === current.data.Bed && current.status !== "Discharged",
-        )
-      : s.beds.find(
-          (b) =>
-            seed?.bed === b.id &&
-            b.status === "Occupied" &&
-            !activeBedRecord(s, b.id) &&
-            !s.rows.some(
-              (r) => r.module === 7 && r.data.Bed === b.id && r.history.length,
-            ),
-        );
+    const bed =
+      !current && seed?.status === "Discharged"
+        ? undefined
+        : current
+          ? s.beds.find(
+              (b) =>
+                b.id === current.data.Bed && current.status !== "Discharged",
+            )
+          : s.beds.find(
+              (b) =>
+                seed?.bed === b.id &&
+                b.status === "Occupied" &&
+                !activeBedRecord(s, b.id) &&
+                !s.rows.some(
+                  (r) =>
+                    r.module === 7 && r.data.Bed === b.id && r.history.length,
+                ),
+            );
     const discharged =
       current?.status === "Discharged" ||
       (!current && (seed?.status === "Discharged" || (!!seed?.bed && !bed)));
+    const inpatient = !!bed || !!current || discharged;
+    const visit = inpatient ? undefined : nextBooking;
     const providerName =
       current?.data.Provider ||
+      (inpatient && seed?.doctor) ||
       info["Preferred doctor"] ||
       visit?.data.Provider ||
-      bookings.at(-1)?.data.Provider;
+      (!inpatient ? bookings.at(-1)?.data.Provider : undefined);
     const provider =
       providers.find((p) => p.name === providerName) ||
-      providers.find((p) => p.id === original?.providerId);
+      (!providerName && providers.find((p) => p.id === original?.providerId));
     const doctor = provider?.name || providerName || "Unassigned";
-    const admission = bed
-      ? current?.status === "Cleared"
-        ? "Discharge approved"
-        : "Admitted"
-      : discharged
-        ? "Discharged"
-        : list.some(
-              (r) =>
-                r.module === 7 && ["Requested", "Reserved"].includes(r.status),
-            )
-          ? "Admission pending"
-          : "Not admitted";
-    const condition = list
+    const admission =
+      bed || (current && !discharged)
+        ? current?.status === "Cleared"
+          ? "Discharge approved"
+          : "Admitted"
+        : discharged
+          ? "Discharged"
+          : list.some(
+                (r) =>
+                  r.module === 7 &&
+                  ["Requested", "Reserved"].includes(r.status),
+              )
+            ? "Admission pending"
+            : "Not admitted";
+    const assessments = list
       .filter((r) => r.data.Condition)
       .sort((a, b) =>
         (b.data.assessedAt || "").localeCompare(a.data.assessedAt || ""),
-      )[0]?.data.Condition;
+      );
+    const condition = assessments[0]?.data.Condition;
+    const admissionReason =
+      current?.history?.find((h) => h.label === "Request admission")?.values
+        ?.Reason ||
+      current?.data.admissionReason ||
+      current?.data.Reason ||
+      seed?.reason ||
+      info["Reason for visit"];
+    const dischargedOn = discharged
+      ? current?.data.dischargedOn ||
+        (seed?.status === "Discharged"
+          ? [seed.date, seed.time].filter(Boolean).join(" ")
+          : "Not recorded")
+      : undefined;
+    const lastWard = discharged
+      ? current
+        ? s.beds.find((b) => b.id === current.data.Bed)?.ward ||
+          current.data.Ward
+        : seed?.ward
+      : undefined;
     const summary = {
+      location: [s.facility, lastWard || bed?.ward, bed?.room, bed?.id]
+        .filter(Boolean)
+        .join(" \u00b7 "),
       uhid: id,
       patientName: info["Full name"],
       contact: info.Mobile || "Not recorded",
       department: provider?.department || info.Department || "Unassigned",
       doctor,
       speciality: provider?.specialization || provider?.speciality,
-      patientType: bed ? "IPD" : "OPD",
+      patientType: inpatient ? "IPD" : "OPD",
+      age: info.Age || original?.age,
+      dischargedOn,
+      previousCondition: discharged
+        ? patient.history.some((h) => h.values?.Condition === "Critical") ||
+          list.some((r) => r.data.Acuity === "Critical")
+          ? "Critical"
+          : condition || seed?.previousCondition
+        : undefined,
       admission,
-      condition: condition || "Not assessed",
+      condition: discharged ? undefined : condition || "Not assessed",
       ward: bed?.ward,
       bed: bed?.id,
       room: bed?.room,
       admittedOn:
         current?.data.admittedOn ||
-        (!current && seed?.bed ? seed.date + " " + seed.time : undefined),
+        (!current && discharged && seed?.stay
+          ? dayjs(seed.date)
+              .subtract(seed.stay - 1, "day")
+              .format("YYYY-MM-DD")
+          : !current && seed?.bed
+            ? seed.date + " " + seed.time
+            : undefined),
       reason:
-        visit?.data.Complaint || info["Reason for visit"] || "Not recorded",
+        (inpatient
+          ? admissionReason
+          : visit?.data.Complaint || info["Reason for visit"]) ||
+        "Not recorded",
     };
     result.set(id, {
       summary,
@@ -196,6 +253,48 @@ export function enrichDashboard(model, db, state) {
         department: old?.department || summary.department,
         speciality: old?.specialization || summary.speciality,
       });
+      if (summary.admission === "Discharged" && key !== "appointments") {
+        row.previousCondition ||=
+          row.urgency === "Critical" || row.acuity === "Critical"
+            ? "Critical"
+            : undefined;
+        row.status = "Discharged";
+        delete row.urgency;
+        delete row.acuity;
+        delete row.priority;
+      }
+      if (
+        ["patients", "registry", "encounters", "beds", "admissions"].includes(
+          key,
+        )
+      ) {
+        if (summary.admission === "Discharged") {
+          const stay = item.current;
+          const ward = stay
+            ? state.beds.find((b) => b.id === stay.data.Bed)?.ward ||
+              stay.data.Ward
+            : item.seed?.ward;
+          row.previousTreatmentSummary =
+            stay?.data.Summary ||
+            (!stay && item.seed?.summary) ||
+            [
+              ward && "Care in " + ward,
+              summary.reason !== "Not recorded" && summary.reason,
+              row.previousCondition &&
+                "Previous condition: " + row.previousCondition,
+            ]
+              .filter(Boolean)
+              .join(" \u00b7 ") ||
+            "Not recorded";
+        }
+        if (key === "patients" || key === "registry")
+          row.careGroup =
+            summary.admission === "Discharged"
+              ? "Discharged"
+              : summary.ward === "ICU"
+                ? "ICU"
+                : summary.patientType;
+      }
       if (key === "appointments") {
         row.checkedInAt = appt?.data["Checked in at"];
         if (
@@ -207,21 +306,38 @@ export function enrichDashboard(model, db, state) {
         row.reason = summary.reason;
         if (appt?.status === "In queue") row.status = "Waiting";
       }
-      if (key === "encounters")
-        row.appointmentTime =
-          list.find(
-            (r) =>
-              r.module === 4 &&
-              r.data.Date === row.date &&
-              r.data.Provider === row.doctor,
-          )?.data.Time || "Walk-in / unrecorded";
+      if (key === "encounters" && summary.patientType === "OPD") {
+        const slot = list.find(
+          (r) =>
+            r.module === 4 &&
+            r.data.Date === row.date &&
+            r.data.Provider === row.doctor &&
+            !["Cancelled", "No-show", "Waiting"].includes(r.status),
+        );
+        row.appointmentTime = slot?.data.Time;
+        row.appointmentDate = slot?.data.Date;
+        row.appointmentStatus = slot?.status || row.status;
+        row.appointmentDoctor = slot?.data.Provider;
+      }
       if (key === "patients" || key === "registry") {
         row.name = summary.patientName;
         row.preferredDoctor = summary.doctor;
-        row.appointmentDoctor = visit?.data.Provider || "No active appointment";
+        row.appointmentDoctor = visit?.data.Provider;
+        row.appointmentStatus =
+          summary.patientType === "OPD"
+            ? visit?.status || "No active appointment"
+            : undefined;
         row.appointmentTime = visit?.data.Time;
         row.appointmentDate = visit?.data.Date;
       }
     }
   }
+  if (model.urgent)
+    model.urgent = model.urgent.filter((r) => r.admission !== "Discharged");
+  if (model.arrivals)
+    model.arrivals = model.arrivals.filter(
+      (r) =>
+        r.checkIn === "Not arrived" &&
+        (r.admission !== "Discharged" || r.type === "Follow-up"),
+    );
 }

@@ -92,7 +92,10 @@ export function calculate(db, user, request = {}) {
     patient,
   } = request;
   const def = definitions.find((d) => d.id === role),
-    config = db.roleDashboardConfig[role];
+    config =
+      db.roleDashboardConfig[
+        role === "LAB_ASSISTANT" ? "LAB_TECHNICIAN" : role
+      ];
   if (
     !config ||
     !def ||
@@ -462,7 +465,13 @@ function indexVisits(db) {
     const emergency = triage.get(id + row.date);
     const visit = appointments.get(id)?.find((a) => a.date >= row.date);
     return {
-      urgency: emergency?.acuity || emergency?.priority || "Not triaged",
+      urgency: emergency
+        ? emergency.acuity || emergency.priority || "Not triaged"
+        : undefined,
+      appointmentStatus: visit
+        ? { Confirmed: "Booked", Waiting: "In queue" }[visit.status] ||
+          visit.status
+        : "No active appointment",
       appointmentDoctor: visit?.doctor || "No active appointment",
       appointmentDate: visit?.date,
       appointmentTime: visit?.time,

@@ -3,9 +3,14 @@ import { doctorAvailability } from "./doctorAvailability.js";
 import { overlay, readState } from "../../operations/service.js";
 import { snapshot } from "../../../services/mockApi.js";
 import { calculate, format } from "./calculations.js";
-import seed from "../../../mocks/dashboardData.json" with { type: "json" };
 export async function dataset() {
-  return seed;
+  if (import.meta.env?.MODE)
+    return (await import("../../../mocks/dashboardSeed.js")).default;
+  return (
+    await import("../../../mocks/dashboardData.json", {
+      with: { type: "json" },
+    })
+  ).default;
 }
 export async function getDashboardData(request) {
   await new Promise((resolve) => setTimeout(resolve, 180));
@@ -39,7 +44,9 @@ export async function getDashboardData(request) {
         {
           appointments: scheduled.length,
           arrived,
-          notArrived: scheduled.length - arrived,
+          notArrived: scheduled.filter(
+            (r) => arrival(r.status) === "Not arrived",
+          ).length,
         },
       );
     }

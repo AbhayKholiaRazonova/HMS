@@ -383,11 +383,12 @@ function Agenda({ model, change, open }) {
     </aside>
   );
 }
-export default function Overview({ model, open, change, tab }) {
+export default function Overview({ model, open, change, tab, children }) {
   return (
     <div className="overview-layout">
-      <div className="primary-metrics">
+      <div className="primary-metrics grid gap-[var(--gap)]">
         <KPIs model={model} open={open} />
+        {children}
       </div>
       <div className="trend-row">
         <Trends model={model} open={open} />
@@ -398,7 +399,7 @@ export default function Overview({ model, open, change, tab }) {
           />
           {[
             [
-              "Incoming patients",
+              "Not Arrived",
               "Confirmed · yet to arrive",
               model.arrivals,
               "bg-teal-500/10 text-teal-800 dark:text-teal-200",

@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "revision": 0,
+  "requests": [],
+  "audit": [],
+  "config": {
+    "catalog": [
+      {
+        "code": "CBC",
+        "name": "Complete blood count",
+        "category": "Hematology",
+        "sub": "Blood counts",
+        "price": 500,
+        "kind": "Lab",
+        "active": true,
+        "direct": true,
+        "instructions": "Confirm request and sample identity",
+        "description": "Complete blood count",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Hemoglobin",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          },
+          {
+            "name": "WBC",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          },
+          {
+            "name": "Platelet count",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "Blood",
+        "compatibility": ""
+      },
+      {
+        "code": "GLU",
+        "name": "Blood sugar",
+        "category": "Biochemistry",
+        "sub": "Glucose",
+        "price": 200,
+        "kind": "Lab",
+        "active": true,
+        "direct": true,
+        "instructions": "Confirm request and sample identity",
+        "description": "Blood sugar",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Blood sugar",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "Blood",
+        "compatibility": ""
+      },
+      {
+        "code": "THY",
+        "name": "Thyroid profile",
+        "category": "Biochemistry",
+        "sub": "Hormones",
+        "price": 800,
+        "kind": "Lab",
+        "active": true,
+        "direct": true,
+        "instructions": "Confirm request and sample identity",
+        "description": "Thyroid profile",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "T3",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          },
+          {
+            "name": "T4",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          },
+          {
+            "name": "TSH",
+            "type": "Numeric",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "Blood",
+        "compatibility": ""
+      },
+      {
+        "code": "UA",
+        "name": "Urine analysis",
+        "category": "Pathology",
+        "sub": "Urinalysis",
+        "price": 250,
+        "kind": "Lab",
+        "active": true,
+        "direct": true,
+        "instructions": "Confirm request and sample identity",
+        "description": "Urine analysis",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Observation",
+            "type": "Text",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "Urine",
+        "compatibility": ""
+      },
+      {
+        "code": "CT",
+        "name": "CT",
+        "category": "Radiology",
+        "sub": "Imaging",
+        "price": 2500,
+        "kind": "Imaging",
+        "active": true,
+        "direct": false,
+        "instructions": "Follow existing imaging screening policy",
+        "description": "CT",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Findings",
+            "type": "Text",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "",
+        "compatibility": ""
+      },
+      {
+        "code": "MRI",
+        "name": "MRI",
+        "category": "Radiology",
+        "sub": "Imaging",
+        "price": 5000,
+        "kind": "Imaging",
+        "active": true,
+        "direct": false,
+        "instructions": "Follow existing imaging screening policy",
+        "description": "MRI",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Findings",
+            "type": "Text",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "",
+        "compatibility": ""
+      },
+      {
+        "code": "X-Ray",
+        "name": "X-Ray",
+        "category": "Radiology",
+        "sub": "Imaging",
+        "price": 600,
+        "kind": "Imaging",
+        "active": true,
+        "direct": false,
+        "instructions": "Follow existing imaging screening policy",
+        "description": "X-Ray",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Findings",
+            "type": "Text",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "",
+        "compatibility": ""
+      },
+      {
+        "code": "Ultrasound",
+        "name": "Ultrasound",
+        "category": "Radiology",
+        "sub": "Imaging",
+        "price": 1200,
+        "kind": "Imaging",
+        "active": true,
+        "direct": false,
+        "instructions": "Follow existing imaging screening policy",
+        "description": "Ultrasound",
+        "minutes": 60,
+        "template": "Standard",
+        "params": [
+          {
+            "name": "Findings",
+            "type": "Text",
+            "unit": "",
+            "range": "",
+            "rules": []
+          }
+        ],
+        "sampleKind": "",
+        "compatibility": ""
+      }
+    ],
+    "categories": [
+      {
+        "name": "Hematology",
+        "active": true
+      },
+      {
+        "name": "Biochemistry",
+        "active": true
+      },
+      {
+        "name": "Pathology",
+        "active": true
+      },
+      {
+        "name": "Radiology",
+        "active": true
+      }
+    ],
+    "subcategories": [
+      {
+        "name": "Blood counts",
+        "parent": "Hematology",
+        "description": "Blood counts",
+        "active": true
+      },
+      {
+        "name": "Glucose",
+        "parent": "Biochemistry",
+        "description": "Glucose",
+        "active": true
+      },
+      {
+        "name": "Hormones",
+        "parent": "Biochemistry",
+        "description": "Hormones",
+        "active": true
+      },
+      {
+        "name": "Urinalysis",
+        "parent": "Pathology",
+        "description": "Urinalysis",
+        "active": true
+      },
+      {
+        "name": "Imaging",
+        "parent": "Radiology",
+        "description": "Imaging",
+        "active": true
+      }
+    ],
+    "samples": ["Blood", "Urine"],
+    "templates": ["Standard"],
+    "sla": {
+      "Desk": {
+        "accept": 30,
+        "process": 90
+      },
+      "Billing": {
+        "accept": 30,
+        "process": 90
+      },
+      "Collection": {
+        "accept": 30,
+        "process": 90
+      },
+      "Testing": {
+        "accept": 30,
+        "process": 90
+      },
+      "Verification": {
+        "accept": 30,
+        "process": 90
+      },
+      "Imaging": {
+        "accept": 30,
+        "process": 90
+      },
+      "Reading": {
+        "accept": 30,
+        "process": 90
+      },
+      "Doctor": {
+        "accept": 30,
+        "process": 90
+      }
+    },
+    "exceptions": [
+      "Emergency",
+      "Insurance",
+      "Credit",
+      "Corporate",
+      "Partial",
+      "Waiver",
+      "Gateway failure"
+    ],
+    "maxDiscount": 10,
+    "criticalMinutes": 15,
+    "notifications": true,
+    "unavailable": []
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "type": "OPD",
+    "scenario": "Consultation only",
+    "codes": ["S1"],
+    "stage": "Incoming"
+  },
+  {
+    "type": "Direct",
+    "scenario": "Registration only",
+    "codes": ["S0"],
+    "stage": "Incoming"
+  },
+  {
+    "type": "Emergency",
+    "scenario": "Recorded wound care",
+    "codes": ["S11", "S13"],
+    "stage": "Incoming"
+  },
+  {
+    "type": "Emergency",
+    "scenario": "Deferred care",
+    "codes": ["S3"],
+    "stage": "Deferred"
+  },
+  {
+    "type": "IPD",
+    "scenario": "Admission with deposit",
+    "codes": ["S7", "S8", "S10"],
+    "stage": "Deposit"
+  },
+  {
+    "type": "Surgery",
+    "scenario": "Operation and theatre",
+    "codes": ["S14", "S15", "S16"],
+    "stage": "Incoming"
+  },
+  {
+    "type": "ICU",
+    "scenario": "Occupancy and equipment",
+    "codes": ["S9", "S17"],
+    "stage": "Incoming"
+  },
+  {
+    "type": "OPD",
+    "scenario": "Partial payment",
+    "codes": ["S2", "S21"],
+    "stage": "Partial"
+  },
+  {
+    "type": "OPD",
+    "scenario": "Paid consultation",
+    "codes": ["S1"],
+    "stage": "Paid"
+  },
+  {
+    "type": "Direct",
+    "scenario": "Cancelled service",
+    "codes": ["S20"],
+    "stage": "Cancelled"
+  },
+  {
+    "type": "OPD",
+    "scenario": "Approved line discount",
+    "codes": ["S1", "S21"],
+    "stage": "Discount"
+  },
+  {
+    "type": "OPD",
+    "scenario": "Refund requested",
+    "codes": ["S1"],
+    "stage": "Refund"
+  }
+]

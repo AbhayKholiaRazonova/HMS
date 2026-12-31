@@ -338,9 +338,9 @@ export function command(source, u, m, label, input) {
     }
   } else if (m === 4 && label === "Hold slot") {
     requireValue(
-      match(u, "Q") && doctorsFor(s, u).some((p) => p.name === input.Provider),
+      match(u, "QR") && doctorsFor(s, u).some((p) => p.name === input.Provider),
     );
-    requireValue(match(u, "Q") && s.providers.includes(input.Provider));
+    requireValue(match(u, "QR") && s.providers.includes(input.Provider));
     requireValue(
       availability(s, input.Provider, input.Date, input.Time, null, u.id) ===
         "Available",

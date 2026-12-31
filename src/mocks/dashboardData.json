@@ -5914,7 +5914,8 @@
       "speciality": "Cardiac care",
       "ward": "General Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 113"
     },
     {
       "id": "BEDS-0014",
@@ -5923,7 +5924,8 @@
       "speciality": "General medicine",
       "ward": "Semi-private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 114"
     },
     {
       "id": "BEDS-0015",
@@ -5932,7 +5934,8 @@
       "speciality": "General surgery",
       "ward": "Private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 115"
     },
     {
       "id": "BEDS-0016",
@@ -5941,7 +5944,8 @@
       "speciality": "Family medicine",
       "ward": "ICU",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 116"
     },
     {
       "id": "BEDS-0017",
@@ -5950,7 +5954,8 @@
       "speciality": "Cardiac care",
       "ward": "General Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 117"
     },
     {
       "id": "BEDS-0018",
@@ -5959,7 +5964,8 @@
       "speciality": "General medicine",
       "ward": "Semi-private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 118"
     },
     {
       "id": "BEDS-0019",
@@ -5968,7 +5974,8 @@
       "speciality": "General surgery",
       "ward": "Private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 119"
     },
     {
       "id": "BEDS-0020",
@@ -5977,7 +5984,8 @@
       "speciality": "Family medicine",
       "ward": "ICU",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 120"
     },
     {
       "id": "BEDS-0021",
@@ -5986,7 +5994,8 @@
       "speciality": "Cardiac care",
       "ward": "General Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 121"
     },
     {
       "id": "BEDS-0022",
@@ -6061,7 +6070,8 @@
       "speciality": "Cardiac care",
       "ward": "Private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 107"
     },
     {
       "id": "BEDS-0029",
@@ -6070,7 +6080,8 @@
       "speciality": "General medicine",
       "ward": "ICU",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 108"
     },
     {
       "id": "BEDS-0030",
@@ -6079,7 +6090,8 @@
       "speciality": "General surgery",
       "ward": "General Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 109"
     },
     {
       "id": "BEDS-0031",
@@ -6088,7 +6100,8 @@
       "speciality": "Cardiac care",
       "ward": "Semi-private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 110"
     },
     {
       "id": "BEDS-0032",
@@ -6163,7 +6176,8 @@
       "speciality": "Cardiac care",
       "ward": "Private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 107"
     },
     {
       "id": "BEDS-0039",
@@ -6172,7 +6186,8 @@
       "speciality": "General medicine",
       "ward": "ICU",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 108"
     },
     {
       "id": "BEDS-0040",
@@ -6181,7 +6196,8 @@
       "speciality": "Cardiac care",
       "ward": "General Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 109"
     },
     {
       "id": "BEDS-0041",
@@ -6190,7 +6206,8 @@
       "speciality": "General medicine",
       "ward": "Semi-private Ward",
       "status": "Available",
-      "housekeeping": "Ready"
+      "housekeeping": "Ready",
+      "room": "Room 110"
     }
   ],
   "theatres": [
@@ -106867,7 +106884,7 @@
       "patient": "UH-2056",
       "doctor": "Dr Tia Das",
       "type": "Follow-up",
-      "status": "Waitlisted",
+      "status": "Cancelled",
       "callback": "Pending",
       "rescheduled": "No",
       "channel": "Website"
@@ -130393,7 +130410,7 @@
       "date": "2026-12-18",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "New visit",
       "status": "Completed",
       "callback": "Closed",
@@ -130440,7 +130457,7 @@
       "patient": "UH-3048",
       "doctor": "Dr Nita Roy",
       "type": "New visit",
-      "status": "Waitlisted",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "Yes",
       "channel": "Phone"
@@ -130455,7 +130472,7 @@
       "patient": "UH-3049",
       "doctor": "Dr Ajay Paul",
       "type": "Review",
-      "status": "Confirmed",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Walk-in"
@@ -130470,7 +130487,7 @@
       "patient": "UH-3050",
       "doctor": "Dr Ria Kapoor",
       "type": "Follow-up",
-      "status": "Checked in",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Doctor PA"
@@ -130485,7 +130502,7 @@
       "patient": "UH-3051",
       "doctor": "Dr Rani Dev",
       "type": "New visit",
-      "status": "Waiting",
+      "status": "Cancelled",
       "callback": "Pending",
       "rescheduled": "No",
       "doctorId": "HM1224",
@@ -130501,7 +130518,7 @@
       "patient": "UH-3052",
       "doctor": "Dr Sanjay Lal",
       "type": "Review",
-      "status": "In consultation",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Phone"
@@ -130545,7 +130562,7 @@
       "date": "2026-12-17",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -130727,7 +130744,7 @@
       "date": "2026-12-14",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -130909,7 +130926,7 @@
       "date": "2026-12-11",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -131030,7 +131047,7 @@
       "date": "2026-12-09",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -131212,7 +131229,7 @@
       "date": "2026-12-06",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -131394,7 +131411,7 @@
       "date": "2026-12-03",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -131515,7 +131532,7 @@
       "date": "2026-12-01",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -131697,7 +131714,7 @@
       "date": "2026-11-28",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -131879,7 +131896,7 @@
       "date": "2026-11-25",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -132000,7 +132017,7 @@
       "date": "2026-11-23",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -132182,7 +132199,7 @@
       "date": "2026-11-20",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -132364,7 +132381,7 @@
       "date": "2026-11-17",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -132485,7 +132502,7 @@
       "date": "2026-11-15",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -132667,7 +132684,7 @@
       "date": "2026-11-12",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -132849,7 +132866,7 @@
       "date": "2026-11-09",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -132970,7 +132987,7 @@
       "date": "2026-11-07",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -133152,7 +133169,7 @@
       "date": "2026-11-04",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -133334,7 +133351,7 @@
       "date": "2026-11-01",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -133455,7 +133472,7 @@
       "date": "2026-10-30",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -133637,7 +133654,7 @@
       "date": "2026-10-27",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -133819,7 +133836,7 @@
       "date": "2026-10-24",
       "time": "15:00",
       "patient": "UH-3069",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "No-show",
       "callback": "Pending",
@@ -133940,7 +133957,7 @@
       "date": "2026-10-22",
       "time": "09:00",
       "patient": "UH-3045",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Cancelled",
       "callback": "Pending",
@@ -134122,7 +134139,7 @@
       "date": "2026-10-19",
       "time": "12:00",
       "patient": "UH-3057",
-      "doctor": "Dr Asha Bose",
+      "doctor": "Dr Sneha Rao",
       "type": "Follow-up",
       "status": "Completed",
       "callback": "Pending",
@@ -134352,7 +134369,7 @@
       "patient": "UH-4048",
       "doctor": "Dr Nita Roy",
       "type": "New visit",
-      "status": "Waitlisted",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "Yes",
       "channel": "Doctor PA"
@@ -134367,7 +134384,7 @@
       "patient": "UH-4049",
       "doctor": "Dr Ajay Paul",
       "type": "Review",
-      "status": "Confirmed",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Website"
@@ -134382,7 +134399,7 @@
       "patient": "UH-4050",
       "doctor": "Dr Ria Kapoor",
       "type": "Follow-up",
-      "status": "Checked in",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Phone"
@@ -134397,7 +134414,7 @@
       "patient": "UH-4051",
       "doctor": "Dr Rani Dev",
       "type": "New visit",
-      "status": "Waiting",
+      "status": "Cancelled",
       "callback": "Pending",
       "rescheduled": "No",
       "doctorId": "HM1224",
@@ -134413,7 +134430,7 @@
       "patient": "UH-4052",
       "doctor": "Dr Sanjay Lal",
       "type": "Review",
-      "status": "In consultation",
+      "status": "Cancelled",
       "callback": "Closed",
       "rescheduled": "No",
       "channel": "Doctor PA"
@@ -140449,7 +140466,7 @@
       "time": "09:30",
       "patient": "UH-3047",
       "acuity": "Critical",
-      "status": "Awaiting assessment",
+      "status": "Discharged",
       "wait": 8
     },
     {
@@ -142357,7 +142374,7 @@
       "time": "09:30",
       "patient": "UH-4047",
       "acuity": "Critical",
-      "status": "Awaiting assessment",
+      "status": "Discharged",
       "wait": 8
     },
     {
@@ -144388,7 +144405,9 @@
       "patient": "UH-2056",
       "status": "Discharged",
       "stay": 4,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Acute respiratory distress"
     },
     {
       "id": "ADMISSIONS-0017",
@@ -146674,7 +146693,9 @@
       "patient": "UH-3047",
       "status": "Discharged",
       "stay": 1,
-      "ward": "Private Ward"
+      "ward": "Private Ward",
+      "previousCondition": "Critical",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0207",
@@ -146686,7 +146707,9 @@
       "patient": "UH-3048",
       "status": "Discharged",
       "stay": 2,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0208",
@@ -146698,7 +146721,9 @@
       "patient": "UH-3049",
       "status": "Discharged",
       "stay": 3,
-      "ward": "General Ward"
+      "ward": "General Ward",
+      "previousCondition": "Stable",
+      "reason": "Post-operative monitoring"
     },
     {
       "id": "ADMISSIONS-0209",
@@ -146710,7 +146735,9 @@
       "patient": "UH-3050",
       "status": "Discharged",
       "stay": 4,
-      "ward": "Semi-private Ward"
+      "ward": "Semi-private Ward",
+      "previousCondition": "Stable",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0210",
@@ -146722,7 +146749,9 @@
       "patient": "UH-3051",
       "status": "Discharged",
       "stay": 5,
-      "ward": "Private Ward"
+      "ward": "Private Ward",
+      "previousCondition": "Stable",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0211",
@@ -146734,7 +146763,9 @@
       "patient": "UH-3052",
       "status": "Discharged",
       "stay": 6,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Post-operative monitoring"
     },
     {
       "id": "ADMISSIONS-0212",
@@ -146782,7 +146813,9 @@
       "patient": "UH-3056",
       "status": "Discharged",
       "stay": 4,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0216",
@@ -149068,7 +149101,9 @@
       "patient": "UH-4047",
       "status": "Discharged",
       "stay": 1,
-      "ward": "Private Ward"
+      "ward": "Private Ward",
+      "previousCondition": "Critical",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0406",
@@ -149080,7 +149115,9 @@
       "patient": "UH-4048",
       "status": "Discharged",
       "stay": 2,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0407",
@@ -149092,7 +149129,9 @@
       "patient": "UH-4049",
       "status": "Discharged",
       "stay": 3,
-      "ward": "General Ward"
+      "ward": "General Ward",
+      "previousCondition": "Stable",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0408",
@@ -149104,7 +149143,9 @@
       "patient": "UH-4050",
       "status": "Discharged",
       "stay": 4,
-      "ward": "Semi-private Ward"
+      "ward": "Semi-private Ward",
+      "previousCondition": "Stable",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0409",
@@ -149116,7 +149157,9 @@
       "patient": "UH-4051",
       "status": "Discharged",
       "stay": 5,
-      "ward": "Private Ward"
+      "ward": "Private Ward",
+      "previousCondition": "Stable",
+      "reason": "Chest pain under observation"
     },
     {
       "id": "ADMISSIONS-0410",
@@ -149128,7 +149171,9 @@
       "patient": "UH-4052",
       "status": "Discharged",
       "stay": 6,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0411",
@@ -149176,7 +149221,9 @@
       "patient": "UH-4056",
       "status": "Discharged",
       "stay": 4,
-      "ward": "ICU"
+      "ward": "ICU",
+      "previousCondition": "Critical",
+      "reason": "Severe dehydration"
     },
     {
       "id": "ADMISSIONS-0415",
@@ -317827,70 +317874,6 @@
       "patient": "UH-2042"
     },
     {
-      "id": "MSG-116",
-      "role": "PATIENT",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "MSG-117",
-      "role": "PATIENT",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "MSG-118",
-      "role": "PATIENT",
-      "facility": "East Clinic · Bengaluru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "MSG-119",
-      "role": "PATIENT",
-      "facility": "East Clinic · Bengaluru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2042"
-    },
-    {
       "id": "MSG-120",
       "role": "CAREGIVER",
       "facility": "Meridian Hospital · Bengaluru",
@@ -317910,70 +317893,6 @@
       "id": "MSG-121",
       "role": "CAREGIVER",
       "facility": "Meridian Hospital · Bengaluru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "MSG-122",
-      "role": "CAREGIVER",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "MSG-123",
-      "role": "CAREGIVER",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "MSG-124",
-      "role": "CAREGIVER",
-      "facility": "East Clinic · Bengaluru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "MSG-125",
-      "role": "CAREGIVER",
-      "facility": "East Clinic · Bengaluru",
       "department": "General Medicine",
       "speciality": "General medicine",
       "date": "2026-12-18",
@@ -326027,70 +325946,6 @@
       "patient": "UH-2042"
     },
     {
-      "id": "ALT-179",
-      "role": "PATIENT",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "ALT-180",
-      "role": "PATIENT",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "ALT-181",
-      "role": "PATIENT",
-      "facility": "East Clinic · Bengaluru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "ALT-182",
-      "role": "PATIENT",
-      "facility": "East Clinic · Bengaluru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Appointment reminder",
-      "title": "Appointment reminder",
-      "description": "Check the time, location and doctor for the upcoming appointment.",
-      "status": "Unread",
-      "assignedRole": "PATIENT",
-      "patient": "UH-2042"
-    },
-    {
       "id": "ALT-183",
       "role": "CAREGIVER",
       "facility": "Meridian Hospital · Bengaluru",
@@ -326110,70 +325965,6 @@
       "id": "ALT-184",
       "role": "CAREGIVER",
       "facility": "Meridian Hospital · Bengaluru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "ALT-185",
-      "role": "CAREGIVER",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "ALT-186",
-      "role": "CAREGIVER",
-      "facility": "Lakeside Centre · Mysuru",
-      "department": "General Medicine",
-      "speciality": "General medicine",
-      "date": "2026-12-18",
-      "time": "10:15",
-      "severity": "Critical",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2042"
-    },
-    {
-      "id": "ALT-187",
-      "role": "CAREGIVER",
-      "facility": "East Clinic · Bengaluru",
-      "department": "Cardiology",
-      "speciality": "Cardiac care",
-      "date": "2026-12-18",
-      "time": "10:00",
-      "severity": "High",
-      "category": "Shared visit reminder",
-      "title": "Shared visit reminder",
-      "description": "Check the scheduled time and facility for the shared appointment.",
-      "status": "Unread",
-      "assignedRole": "CAREGIVER",
-      "patient": "UH-2041"
-    },
-    {
-      "id": "ALT-188",
-      "role": "CAREGIVER",
-      "facility": "East Clinic · Bengaluru",
       "department": "General Medicine",
       "speciality": "General medicine",
       "date": "2026-12-18",
